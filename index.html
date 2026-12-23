@@ -214,6 +214,46 @@ body.cross nav{margin:8px 0}
 }
 @media(min-height:796px) and (max-height:870px){#crossGrid{width:min(100%,43svh)}}
 @media(max-width:355px){#crossSection .row{font-size:11px}#clueBox{font-size:13px}}
+
+@media(max-width:620px){
+ nav{gap:4px}
+ nav a{font-size:clamp(13px,3.8vw,19px);letter-spacing:.01em}
+ nav svg{display:none}
+}
+body.listening main{display:block;width:min(100%,520px)}
+body.listening header{height:83px}
+body.listening h1{font-size:39px;margin-top:7px}
+body.listening aside{display:none}
+#earOptions{background:var(--ink);color:white;min-height:38px;font-size:14px}
+#earCount,#steps{font-weight:850;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+#deck,#reading,#intro,.answer{background:var(--paper);border:var(--rule);box-shadow:var(--shadow);border-radius:5px;margin:12px 0 17px;padding:14px}
+#deck{color:white;background:radial-gradient(#0003 1px, transparent 1.5px) 0 0/5px 5px,var(--blue)}
+#earTime{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
+#wave{display:flex;align-items:center;gap:2px;flex:1;height:49px}
+#wave i{flex:1;background:var(--paper);border-radius:2px}
+#wave i.played{background:var(--yellow)}
+#playStory{margin-top:12px;color:var(--ink)}
+#earLimit{text-align:center;font-size:13px;font-weight:700;margin-top:12px}
+#intro p,#explain{margin-top:6px;line-height:1.45}
+#earError{font-weight:700;color:#9e211c}
+#ear h2{font-size:27px}
+#ear #prompt{font:800 21px/1.2 system-ui;letter-spacing:-.4px;margin:6px 0 12px}
+#choices{display:grid;gap:8px;margin-bottom:16px}
+#choices button{min-height:49px;justify-content:flex-start;text-align:left;line-height:1.17;padding:6px 9px;box-shadow:2px 2px var(--ink)}
+#choices button:before{content:attr(data-letter);display:grid;place-items:center;flex:0 0 28px;height:28px;background:var(--ink);color:white;margin-right:5px;border-radius:3px}
+#choices button[aria-pressed=true]{background:var(--yellow)}
+#submitAnswer:disabled,#playStory:disabled{background:#e5e2dc;color:#484747;cursor:default}
+#score{text-align:center;margin:15px 0}
+#reading{margin-top:20px}
+#translate{font-size:13px;padding:0 8px;min-height:38px}
+#explain{font-size:13px}
+#linesRead p{padding:5px 7px;margin-top:6px;font-size:16px;line-height:1.4;border-left:4px solid transparent}
+#linesRead .miss{border-color:var(--red);background:#ffdf75}
+#linesRead small{font-size:14px}
+.answer{line-height:1.45;margin:9px 0;padding:10px;border-left:7px solid #00805c}
+.answer.miss{border-left-color:var(--red)}
+.answer b{display:block}
+@media(max-height:760px){body.listening header{height:71px}body.listening h1{font-size:34px}body.listening main{padding-top:5px}#wave{height:30px}#deck{padding:8px}#earLimit{margin-top:7px}#choices button{min-height:43px}}
 </style>
 <main>
 <header>
@@ -243,7 +283,32 @@ body.cross nav{margin:8px 0}
 <a href="#mots" id="wordsLink"><svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>Mots cachés</a>
 <a href="#memory" id="memoryLink"><svg class="icon" viewBox="0 0 24 24"><rect x="10" y="6" width="11" height="15" rx="2"/><path d="M7 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8"/></svg>Memory</a>
 <a href="#croises" id="crossLink" lang="fr">Mots croisés</a>
+<a href="#ecoute" id="listenLink" lang="fr">À l’écoute</a>
 </nav>
+<section id="ear" hidden>
+<div class="row"><button id="earOptions">Lätt ⌄</button><span id="earCount"></span></div>
+<div id="deck">
+<div class="row"><div id="wave" aria-hidden="true"></div><span id="earTime"></span></div>
+<button id="playStory" class="primary">▶︎ Lyssna</button>
+<p id="earLimit"></p>
+</div>
+<p id="earError" role="alert" hidden></p>
+<div id="intro">
+<h2>Lyssna &amp; svara</h2><p id="brief"></p>
+</div>
+<div id="quiz" hidden>
+<div id="steps"></div><h2 id="prompt" aria-live="polite"></h2>
+<div id="choices"></div>
+<button id="submitAnswer" class="primary" disabled>Nästa fråga →</button>
+</div>
+<div id="report" hidden>
+<h2 id="score" role="status"></h2>
+<button id="another" class="primary">Nästa berättelse →</button>
+<div id="reading"><div class="row"><h2>Berättelsen</h2><button id="translate">Visa svenska</button></div>
+<p id="explain"></p><div id="linesRead"></div></div>
+<h2>Dina svar</h2><div id="answers"></div>
+</div>
+</section>
 <section id="crossSection" hidden>
 <div class="row"><button id="crossOptions"></button><strong id="crossCount"></strong><button id="crossHint">Visa bokstav</button></div>
 <div id="crossGrid"></div>
@@ -291,6 +356,7 @@ body.cross nav{margin:8px 0}
 </dialog>
 <script src="fr-audio.js"></script>
 <script src="verbs.js"></script>
+<script src="stories.js"></script>
 <script>
 const bank = [
 ["bonjour","hej","BONJOUR"],
@@ -682,10 +748,14 @@ game.onpointerup=e=>{
    else record=' Rekord: '+time(old)+'.';
   }catch{}
   const completed=round;
-  setTimeout(()=>{if(!cross&&!memory&&round===completed&&!dialog.open)showSettings('Bravo ! 🎉','Du hittade alla '+found+' ord på '+time(elapsed)+'. Ledtrådar: '+hints+'.'+record);},550);
+  setTimeout(()=>{if(!listening&&!cross&&!memory&&round===completed&&!dialog.open)showSettings('Bravo ! 🎉','Du hittade alla '+found+' ord på '+time(elapsed)+'. Ledtrådar: '+hints+'.'+record);},550);
  }
 };
 function info(){
+ if(listening){
+  $('info').textContent=['Långsamt tal. Två frågor på svenska. Lyssna hur många gånger du vill.','Tre frågor på svenska. Du kan lyssna igen tre gånger.','Fyra frågor på franska. Du kan lyssna igen en gång.'][$('difficulty').selectedIndex];
+  return;
+ }
  if(cross){
   $('info').textContent=['Svenska ledtrådar.','Svenska och franska ledtrådar, även verb.','Mest franska ledtrådar. Du kan visa tre bokstäver.'][$('difficulty').selectedIndex]+' Skriv på franska utan artikel, bindestreck eller accenter. Skriv Œ som OE. Tryck igen på en korsning för att byta riktning.';
   return;
@@ -699,8 +769,8 @@ function info(){
 function showSettings(title,result){
  clearSelection();$('title').textContent=title;
  $('result').hidden=!result;$('result').textContent=result||'';
- $('topic').parentElement.hidden=cross;
- $('difficulty').selectedIndex=cross?puzzle.l:memory?memo.difficulty:level;
+ $('topic').parentElement.hidden=cross||listening;
+ $('difficulty').selectedIndex=listening?lesson.l:cross?puzzle.l:memory?memo.difficulty:level;
  $('topic').value=memory?memo.category:topic;modeOptions();
  dialog.showModal();
 }
@@ -708,6 +778,7 @@ $('difficulty').onchange=info;
 $('options').onclick=$('new').onclick=()=>showSettings('Nytt spel');
 $('cancel').onclick=()=>dialog.close();
 $('start').onclick=()=>{
+ if(listening){startLesson($('difficulty').selectedIndex);gameView();return}
  if(cross){startCross($('difficulty').selectedIndex);gameView();return}
  if(!memory)return start();
  startMemo($('difficulty').selectedIndex,$('topic').value);
@@ -817,7 +888,135 @@ function flip(card){
   $('new').textContent='↻  Spela igen';
  }
 }
+let listening=false,lesson;
+const track=new Audio();
+track.preload='metadata';
+function startLesson(l){
+ track.pause();cancelVictory();
+ const historyKey='ecoute.v1.'+l;
+ let history=[];
+ try{history=JSON.parse(localStorage.getItem(historyKey)||'[]')}catch{}
+ const group=stories.slice(l*10,l*10+10);
+ let pool=group.filter(s=>!history.includes(s.id));
+ if(!pool.length){pool=group.filter(s=>s.id!==history.at(-1));history=[]}
+ const story=pick(pool);
+ try{localStorage.setItem(historyKey,JSON.stringify([...history,story.id]))}catch{}
+ const questions=shuffle(story.lines.slice()).slice(0,l+2);
+ lesson={l,story,questions,answers:[],plays:0,limit:[Infinity,4,2][l],finished:false};
+ $('earOptions').textContent=levels[l]+' ⌄';
+ $('earCount').textContent='Berättelse '+(story.id%10+1)+' / 10';
+ $('wave').replaceChildren(...story.wave.map(h=>{const el=document.createElement('i');el.style.height=h+'%';return el}));
+ $('brief').textContent='Lyssna på berättelsen och svara på '+(l+2)+' frågor på '+(l===2?'franska':'svenska')+'. Efteråt kan du läsa texten på båda språken och lyssna igen.';
+ $('earError').hidden=$('quiz').hidden=$('report').hidden=true;
+ $('intro').hidden=false;
+ track.src='ecoute/'+String(story.id).padStart(2,'0')+'.mp3';
+ updatePlayer();
+}
+function updatePlayer(){
+ if(!lesson)return;
+ const {limit,finished,plays,story}=lesson;
+ const left=limit-plays;
+ const ended=track.ended;
+ const pos=track.currentTime||0;
+ const running=!track.paused&&!ended;
+ const btn=$('playStory');
+ btn.disabled=!finished&&left<=0;
+ btn.textContent=running?'Ⅱ  Pausa':btn.disabled?'Klart':pos>0&&!ended?'▶︎  Fortsätt':plays?'▶︎  Lyssna igen':'▶︎  Lyssna';
+ $('earLimit').textContent=finished||limit===Infinity?'Lyssna så många gånger du vill':!plays?(limit-1===1?'En omspelning':'Tre omspelningar'):(left===1?'En omspelning kvar':left+' omspelningar kvar');
+ $('earTime').textContent=time((ended?story.seconds:Math.min(pos,story.seconds))*1000)+' / '+time(story.seconds*1000);
+ const fraction=ended?1:pos/(track.duration||story.seconds);
+ Array.from($('wave').children).forEach((el,i,arr)=>el.classList.toggle('played',i<arr.length*fraction));
+}
+for(const ev of ['timeupdate','pause','play','loadedmetadata'])track.addEventListener(ev,updatePlayer);
+function playbackError(){
+ $('earError').textContent='Ljudet kunde inte spelas upp. Kontrollera anslutningen och tryck igen.';
+ $('earError').hidden=false;
+ updatePlayer();
+}
+$('playStory').onclick=()=>{
+ if(!track.paused&&!track.ended){track.pause();return}
+ $('earError').hidden=true;
+ if(track.error)track.load();
+ cancelVictory();player.pause();stopSpeech();
+ track.play().catch(e=>{if(e.name!=='AbortError')playbackError()});
+};
+track.onended=()=>{
+ if(!track.ended||!lesson)return;
+ if(!lesson.finished&&++lesson.plays===1){
+  $('intro').hidden=true;
+  $('quiz').hidden=false;
+  ask();
+ }
+ updatePlayer();
+};
+function ask(){
+ const {questions,answers,l}=lesson;
+ const line=questions[answers.length];
+ lesson.choice=null;
+ $('steps').textContent='Fråga '+(answers.length+1)+' / '+questions.length;
+ $('prompt').lang=l===2?'fr':'sv';
+ $('prompt').textContent=line[2];
+ $('choices').lang=$('prompt').lang;
+ $('submitAnswer').textContent=answers.length===questions.length-1?'Visa resultat →':'Nästa fråga →';
+ $('submitAnswer').disabled=true;
+ $('choices').replaceChildren(...shuffle(line.slice(3)).map((answer,i)=>{
+  const b=document.createElement('button');
+  b.dataset.letter='ABCD'[i];b.textContent=answer;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{
+   lesson.choice=answer;
+   for(const option of $('choices').children)option.setAttribute('aria-pressed',String(option===b));
+   $('submitAnswer').disabled=false;
+  };
+  return b;
+ }));
+}
+$('submitAnswer').onclick=()=>{
+ if(!lesson.choice||lesson.finished)return;
+ lesson.answers.push(lesson.choice);
+ if(lesson.answers.length===lesson.questions.length)reviewLesson();
+ else ask();
+};
+function reviewLesson(){
+ track.pause();track.currentTime=0;
+ const {story,questions,answers,l}=lesson;
+ lesson.finished=true;
+ const missed=questions.filter((line,i)=>answers[i]!==line[3]);
+ $('quiz').hidden=true;$('report').hidden=false;
+ $('score').textContent=(missed.length?'Bra jobbat! ':'Bravo ! ')+(answers.length-missed.length)+' av '+answers.length+' rätt';
+ $('explain').textContent=missed.length?'Gult visar var du hittar svaren du missade.':'Lyssna igen och följ med i texten.';
+ $('linesRead').replaceChildren(...story.lines.map(line=>{
+  const p=document.createElement('p');p.lang='fr';p.textContent=line[0];
+  if(missed.includes(line))p.className='miss';
+  const sw=document.createElement('small');sw.lang='sv';sw.textContent=line[1];sw.hidden=true;p.append(sw);
+  return p;
+ }));
+ $('translate').textContent='Visa svenska';
+ $('answers').lang=l===2?'fr':'sv';
+ $('answers').replaceChildren(...questions.map((line,i)=>{
+  const div=document.createElement('div'),wrong=missed.includes(line);
+  div.className='answer'+(wrong?' miss':'');
+  const q=document.createElement('b');q.textContent=(i+1)+'. '+line[2];div.append(q);
+  if(wrong){const a=document.createElement('div');a.lang='sv';a.textContent='Ditt svar: '+answers[i];div.append(a)}
+  div.append('✓ '+line[3]);
+  return div;
+ }));
+ updatePlayer();celebrate();window.scrollTo(0,0);
+}
+$('translate').onclick=()=>{
+ const hide=!$('linesRead').querySelector('small').hidden;
+ for(const sw of $('linesRead').querySelectorAll('small'))sw.hidden=hide;
+ $('translate').textContent=hide?'Visa svenska':'Dölj svenska';
+};
+$('earOptions').onclick=()=>{track.pause();showSettings('Ny lyssningsövning')};
+$('another').onclick=()=>{startLesson(lesson.l);window.scrollTo(0,0)};
+
 function gameView(){
+ track.pause();
+ listening=location.hash==='#ecoute';
+ document.body.classList.toggle('listening',listening);
+ $('ear').hidden=!listening;
+ $('listenLink').removeAttribute('aria-current');
+ if(listening){playId++;player.pause();stopSpeech()}
  cancelVictory();
  cross=location.hash==='#croises';
  document.body.classList.toggle('cross',cross);
@@ -826,16 +1025,17 @@ function gameView(){
  memory=location.hash==='#memory';
  document.body.classList.toggle('memory',memory);
  $('memSection').hidden=!memory;
- $('wordSection').hidden=memory||cross;
- document.querySelector('h1').textContent=cross?'Mots croisés':memory?'Memory':'Mots cachés';
- document.title=cross?'Mots croisés · Franska':memory?'Memory · Franska':'Mots cachés · Hitta orden';
+ $('wordSection').hidden=memory||cross||listening;
+ document.querySelector('h1').textContent=listening?'À l’écoute':cross?'Mots croisés':memory?'Memory':'Mots cachés';
+ document.title=listening?'À l’écoute · Franska':cross?'Mots croisés · Franska':memory?'Memory · Franska':'Mots cachés · Hitta orden';
  $('memoryLink').removeAttribute('aria-current');
  $('wordsLink').removeAttribute('aria-current');
- $(cross?'crossLink':memory?'memoryLink':'wordsLink').setAttribute('aria-current','page');
+ $(listening?'listenLink':cross?'crossLink':memory?'memoryLink':'wordsLink').setAttribute('aria-current','page');
  dialog.close();help.hidden=true;
- if(memory||cross){
+ if(memory||cross||listening){
   if(started!==null){elapsed+=performance.now()-started;started=null;resumeClock=true}
-  if(cross){if(!puzzle)startCross(1)}
+  if(listening){if(!lesson)startLesson(0)}
+  else if(cross){if(!puzzle)startCross(1)}
   else{if(!memo)startMemo(1,'Blandat');fitWords()}
  }else if(resumeClock){started=performance.now();resumeClock=false}
  $('new').textContent=(cross&&puzzle.placed.every(w=>w.done)||memory&&memo.found===memo.size)?'↻  Spela igen':'↻  Nytt spel';
@@ -846,7 +1046,7 @@ function modeOptions(){
  const small=memory&&$('topic').value==='1C';
  [4,6,8].forEach((size,i)=>{
   const n=7+i*2;
-  select.options[i].textContent=levels[i]+' · '+(cross?[6,10,14][i]+' ord':memory?size+' par':n+' × '+n);
+  select.options[i].textContent=levels[i]+' · '+(listening?(i+2)+' frågor':cross?[6,10,14][i]+' ord':memory?size+' par':n+' × '+n);
   select.options[i].disabled=small&&i>0;
  });
  if(small)select.selectedIndex=0;

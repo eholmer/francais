@@ -30,7 +30,7 @@ h1{font-size:clamp(29px,8.7vw,41px);letter-spacing:-.055em;font-weight:900;margi
 .tip{border-radius:50%;background:#ffdf72;outline:2px dashed #e2a72c;outline-offset:-3px}
 #status{font-size:13px;text-align:center;padding:11px 0 12px;color:#554b79;min-height:40px}
 h2{font-size:20px;letter-spacing:-.6px}
-#sound{background:none;border:none;padding:0 4px;color:var(--violet);font-size:13px}
+#sound,#listen{background:none;border:none;padding:0 4px;color:var(--violet);font-size:13px}
 #list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:3px 0 13px}
 .word{border-radius:14px;min-height:41px;justify-content:flex-start;font-size:14px;text-align:left;padding:5px 10px;overflow-wrap:anywhere;line-height:1.2}
 .word:before{content:'';flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid #0001}
@@ -47,6 +47,7 @@ select{display:block;width:100%;margin-top:5px}
 [hidden]{display:none!important}
 @media(min-width:850px){main{width:844px;display:grid;grid-template-columns:460px 1fr;column-gap:30px}header{grid-column:1/3;width:460px;height:115px}aside{padding-top:2px}.word{min-height:53px}}
 @media(max-height:750px) and (max-width:849px){header{height:74px}main{padding-top:6px}}
+@media(max-width:370px){aside .row{flex-wrap:wrap}h2{font-size:16px}#sound,#listen{font-size:12px}}
 </style>
 <main>
 <header>
@@ -78,10 +79,12 @@ select{display:block;width:100%;margin-top:5px}
 <p id="status" role="status"></p>
 </section>
 <aside>
-<div class="row"><h2 id="count"></h2><button id="sound"></button></div>
+<div class="row"><h2 id="count"></h2><div class="inline"><button id="listen">Testa ljud</button><button id="sound"></button></div></div>
+<p id="audioHelp" hidden role="status" style="font-size:13px;padding:8px 0"></p>
 <div id="list"></div>
 <button class="primary" id="new">↻ &nbsp; Nytt spel</button>
 </aside>
+<details style="font-size:12px;margin:12px 0;color:#554b79"><summary>Om ljudet</summary>Franskt uttal skapat med Piper (fr_FR-siwis-medium). <a href="https://datashare.is.ed.ac.uk/handle/10283/2353">SIWIS French Speech Synthesis Database</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Ljudet har omvandlats till MP3.</details>
 </main>
 <dialog id="settings">
 <h2 id="title">Nytt spel</h2><p id="result"></p>
@@ -90,6 +93,7 @@ select{display:block;width:100%;margin-top:5px}
 <p id="info"></p>
 <button class="primary" id="start">Starta spel</button><button id="cancel">Tillbaka</button>
 </dialog>
+<script src="fr-audio.js"></script>
 <script>
 const bank = [
 ["bonjour","hej","BONJOUR"],
@@ -262,23 +266,81 @@ function finish(board,items,n){
  return {n,items:shuffle(items),board:board.map(c=>c||letters[Math.floor(Math.random()*letters.length)])};
 }
 let round,level,topic,found,started,elapsed,hints,active,anchor,preview,lines;
-const canSpeak='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-let sound=canSpeak;
+const player=new Audio();
+const nativeSpeech='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const canSpeak=!!window.frenchAudio||nativeSpeech;
+let sound=canSpeak, currentSpeech, watchdog;
+const help=$('audioHelp');
 function soundLabel(){
- $('sound').hidden=!canSpeak;
+ $('sound').hidden=$('listen').hidden=!canSpeak;
  $('sound').textContent='Uttal '+(sound?'på':'av');
  $('sound').setAttribute('aria-pressed',String(sound));
 }
 soundLabel();
-$('sound').onclick=()=>{sound=!sound;soundLabel();if(!sound)speechSynthesis.cancel()};
+if(!canSpeak){
+ help.hidden=false;
+ help.textContent='Webbläsaren saknar stöd för uppläsning.';
+}else{
+ try{speechSynthesis.getVoices()}catch{}
+}
+function stopSpeech(){
+ clearTimeout(watchdog);
+ currentSpeech=null;
+ if(nativeSpeech&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel();
+}
+$('sound').onclick=()=>{
+ sound=!sound;soundLabel();help.hidden=true;
+ if(!sound){playId++;player.pause();stopSpeech()}
+};
+$('listen').onclick=()=>{
+ sound=true;soundLabel();
+ say({fr:'bonjour'});
+};
+let playId=0;
 function say(item){
  if(!sound)return;
+ help.hidden=true;
+ const id=++playId;
+ const clip=window.frenchAudio?.[item.fr];
+ player.pause();
+ stopSpeech();
+ function fallback(){
+  if(id!==playId||!sound)return;
+  if(nativeSpeech)return speakNative(item);
+  help.hidden=false;
+  help.textContent='Tryck på Testa ljud för att försöka igen.';
+ }
+ if(!clip)return fallback();
  try{
-  speechSynthesis.cancel();
-  const msg=new SpeechSynthesisUtterance(item.fr);
-  msg.lang='fr-FR';msg.rate=.86;
+  player.src='data:audio/mpeg;base64,'+clip;
+  player.play().catch(fallback);
+ }catch{fallback()}
+}
+function speakNative(item){
+ if(!sound)return;
+ help.hidden=true;
+ let msg;
+ function failed(){
+  if(msg && currentSpeech!==msg)return;
+  clearTimeout(watchdog);
+  help.hidden=false;
+  help.textContent='Uttalet kunde inte starta. Tryck på Testa ljud. Kontrollera att det finns en fransk röst på enheten.';
+ }
+ try{
+  if(speechSynthesis.paused)speechSynthesis.resume();
+  msg=new SpeechSynthesisUtterance(item.fr);
+  currentSpeech=msg;
+  const french=speechSynthesis.getVoices().filter(v=>/^fr(-|_|$)/i.test(v.lang));
+  const exact=french.filter(v=>/^fr[-_]fr$/i.test(v.lang));
+  const voice=exact.find(v=>v.localService)||exact[0]||french[0];
+  if(voice)msg.voice=voice;
+  msg.lang=voice?.lang||'fr-FR';msg.rate=.86;msg.volume=1;
+  msg.onstart=()=>{if(currentSpeech===msg)clearTimeout(watchdog)};
+  msg.onend=()=>{if(currentSpeech===msg){clearTimeout(watchdog);currentSpeech=null}};
+  msg.onerror=failed;
+  watchdog=setTimeout(failed,3500);
   speechSynthesis.speak(msg);
- }catch{}
+ }catch{failed()}
 }
 const instructions='Dra över ordet eller tryck på första och sista bokstaven.';
 function start(){

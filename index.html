@@ -191,7 +191,7 @@ body.cross nav{margin:8px 0}
 #crossHint{background:var(--yellow)}
 #crossHint:disabled{opacity:.55}
 #crossGrid{display:grid;container-type:inline-size;width:min(100%,46svh);margin:auto;background:radial-gradient(#ffffff25 1px,transparent 1.3px) 0 0/5px 5px,var(--ink);border:var(--rule);box-shadow:2px 2px var(--ink)}
-#crossGrid button{border:1px solid var(--ink);border-radius:0;height:100%;min-width:0;padding:0;position:relative;font-size:calc(52cqw / var(--size));line-height:1}
+#crossGrid button{border:1px solid var(--ink);border-radius:0;height:auto;min-width:0;min-height:0;align-self:stretch;appearance:none;padding:0;position:relative;font-size:calc(52cqw / var(--size));line-height:1}
 #crossGrid small{position:absolute;top:3%;left:5%;margin:0;font:800 calc(28cqw / var(--size))/1 system-ui}
 #crossGrid b{position:absolute;bottom:10%}
 #crossGrid .fixed{background:#00c69b}
@@ -1186,7 +1186,8 @@ function startCross(l){
  grid.replaceChildren();
  const cols=right-left+1,rows=bottom-top+1;
  grid.style.setProperty('--size',Math.max(cols,rows));
- grid.style.gridTemplateColumns='repeat('+cols+',1fr)';
+ grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';
+ grid.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';
  grid.style.aspectRatio=cols+'/'+rows;
  for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
   const p=y*100+x,c=cells.get(p);

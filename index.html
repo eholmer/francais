@@ -146,6 +146,8 @@ dialog p{margin:14px 0;font-size:15px;line-height:1.5}
 label{display:block;font-weight:700;font-size:14px;margin:14px 0}
 select{display:block;width:100%;margin-top:5px}
 #cancel{margin:10px auto 0;border:none}
+#cancel.closeWin{position:absolute;top:8px;right:8px;margin:0;width:44px;height:44px;padding:0;font:700 30px/1 system-ui}
+dialog.win h2{padding-right:36px}
 [hidden]{display:none!important}
 body.memory main{display:block;width:min(100%,520px)}
 body.memory #listen,body.memory #count,body.memory #list{display:none}
@@ -768,6 +770,11 @@ function info(){
 }
 function showSettings(title,result){
  clearSelection();$('title').textContent=title;
+ dialog.classList.toggle('win',!!result);
+ const cancel=$('cancel');
+ cancel.classList.toggle('closeWin',!!result);
+ cancel.textContent=result?'×':'Tillbaka';
+ cancel.setAttribute('aria-label',result?'Stäng':'Tillbaka');
  $('result').hidden=!result;$('result').textContent=result||'';
  $('topic').parentElement.hidden=cross||listening;
  $('difficulty').selectedIndex=listening?lesson.l:cross?puzzle.l:memory?memo.difficulty:level;

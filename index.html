@@ -48,6 +48,35 @@ select{display:block;width:100%;margin-top:5px}
 @media(min-width:850px){main{width:844px;display:grid;grid-template-columns:460px 1fr;column-gap:30px}header{grid-column:1/3;width:460px;height:115px}aside{padding-top:2px}.word{min-height:53px}}
 @media(max-height:750px) and (max-width:849px){header{height:74px}main{padding-top:6px}}
 @media(max-width:370px){aside .row{flex-wrap:wrap}h2{font-size:16px}#sound,#listen{font-size:12px}}
+nav{display:flex;gap:4px;padding:4px;border-radius:17px;background:#e4defa;margin:0 0 12px;grid-column:1/-1}
+nav a{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:39px;border-radius:13px;font-size:14px;font-weight:750;color:#5a5085;text-decoration:none}
+nav a[aria-current]{background:white;color:var(--violet);box-shadow:0 2px 4px #40229018}
+body.memory main{display:block;width:min(100%,520px)}
+body.memory header{width:100%;height:80px}
+body.memory #listen,body.memory #count,body.memory #list{display:none}
+body.memory aside .row{justify-content:center}
+body.memory #sound{padding:0 12px}
+#memo{padding:11px;background:white;border-radius:23px;box-shadow:0 4px #e3dcfa}
+#memo .row{font-size:14px;font-weight:750;padding:0 3px 11px}
+#memoOptions{min-height:39px;border-radius:13px}
+#pairs{background:#dff8ef;color:#116551;padding:8px 11px;border-radius:12px}
+#cards{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:9px}
+.tile{position:relative;padding:0;border:0;background:transparent;perspective:700px;min-width:0;height:clamp(72px,11.8svh,117px);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.tile>span{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;border-radius:15px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .28s ease}
+.back{background:radial-gradient(circle,#ffffff17 1px,transparent 1.6px) 0 0/12px 12px,linear-gradient(145deg,#8866ed,#6946d8);box-shadow:0 3px #4e34ac}
+.back svg{height:61%;width:70%;color:white}
+.face{transform:rotateY(180deg);gap:8px;background:#fff7d9;box-shadow:inset 0 0 0 2px #ffc756,0 3px #f4cf77;padding:4px}
+.face .flag{width:21px;height:14px;box-shadow:0 0 0 1px #0001}
+.face .se{background:linear-gradient(transparent 40%,#ffda45 40% 60%,transparent 60%),linear-gradient(90deg,#1765a6 30%,#ffda45 30% 44%,#1765a6 44%)}
+.face b{font-size:17px;line-height:1.13;width:100%;overflow-wrap:anywhere;letter-spacing:-.3px}
+.open .back{transform:rotateY(-180deg)}
+.open .face{transform:rotateY(0)}
+.kept .face{background:var(--pair);box-shadow:inset 0 -3px #29204418}
+.kept .face:after{content:'✓';position:absolute;right:7px;top:5px;font-size:13px}
+#memoStatus{text-align:center;font-size:14px;color:#514677;padding:14px 0 0;min-height:36px}
+@media(max-height:740px){body.memory header{height:62px}body.memory nav{margin-bottom:7px}.tile{height:clamp(65px,10.6svh,84px)}}
+@media(max-width:370px){#cards{gap:6px}#memo{padding:8px}.tile>span{border-radius:11px}.kept .face:after{right:4px;top:3px}}
+@media(prefers-reduced-motion:reduce){.tile>span{transition:none}}
 </style>
 <main>
 <header>
@@ -70,7 +99,28 @@ select{display:block;width:100%;margin-top:5px}
 <path fill="#9668eb" d="M13 68Q14 79 24 80Q14 82 13 93Q11 82 2 80Q11 78 13 68M118 18Q119 28 128 29Q119 30 118 40Q116 30 108 29Q116 27 118 18"/>
 </svg>
 </header>
-<section>
+<nav aria-label="Välj spel">
+<a href="#mots" id="wordsLink"><svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>Mots cachés</a>
+<a href="#memory" id="memoryLink"><svg class="icon" viewBox="0 0 24 24"><rect x="10" y="6" width="11" height="15" rx="2"/><path d="M7 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8"/></svg>Memory</a>
+</nav>
+<section id="memSection" hidden>
+<div id="memo">
+<div class="row"><button id="memoOptions">Medel ⌄</button><span id="moves"></span><span id="pairs"></span></div>
+<div id="cards"></div>
+</div>
+<p id="memoStatus" role="status"></p>
+</section>
+<template id="tile">
+<button class="tile"><span class="back" aria-hidden="true">
+<svg viewBox="0 0 80 66" fill="none">
+<path d="M12 14q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8M67 39q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9" fill="#ffdd79"/>
+<g transform="rotate(-8 40 33)">
+<path d="M27 50Q17 46 18 31C19 4 63 4 63 31Q63 52 38 52L26 59Z" fill="#fff" fill-opacity=".12" stroke="white" stroke-width="3"/>
+<path d="M33 26c0-9 15-9 15 0 0 6-8 5-8 11M40 43v.2" stroke="white" stroke-width="5" stroke-linecap="round"/>
+</g></svg></span>
+<span class="face" aria-hidden="true"><i class="flag"></i><b></b></span></button>
+</template>
+<section id="wordSection">
 <div id="bar"><div class="row">
 <button id="options"><span id="level"></span>⌄</button>
 <span class="inline"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="9"/><path d="M10 1h4m-2 8v5l3 1"/></svg><span id="clock">00:00</span></span>
@@ -440,22 +490,165 @@ game.onpointerup=e=>{
    else record=' Rekord: '+time(old)+'.';
   }catch{}
   const completed=round;
-  setTimeout(()=>{if(round===completed&&!dialog.open)showSettings('Bravo ! 🎉','Du hittade alla '+found+' ord på '+time(elapsed)+'. Ledtrådar: '+hints+'.'+record);},550);
+  setTimeout(()=>{if(!memory&&round===completed&&!dialog.open)showSettings('Bravo ! 🎉','Du hittade alla '+found+' ord på '+time(elapsed)+'. Ledtrådar: '+hints+'.'+record);},550);
  }
 };
 function info(){
+ if(memory){
+  $('info').textContent='Para ihop ett svenskt ord med samma ord på franska. Rätt par ligger kvar. Tryck på ett par för att höra uttalet.'+($('topic').value==='1C'?' I 1C finns bara tillräckligt med ord för 4 par.':'');
+  return;
+ }
  $('info').textContent=['Hitta de franska orden vågrätt eller lodrätt.','Översätt till franska. Orden kan också ligga diagonalt.','Översätt till franska. Orden kan ligga åt alla håll, även baklänges.'][$('difficulty').selectedIndex]+' Leta utan artikel eller bindestreck. Tryck på ett ord för en ledtråd.';
 }
 function showSettings(title,result){
  clearSelection();$('title').textContent=title;
  $('result').hidden=!result;$('result').textContent=result||'';
- $('difficulty').selectedIndex=level;$('topic').value=topic;info();
+ $('difficulty').selectedIndex=memory?memo.difficulty:level;
+ $('topic').value=memory?memo.category:topic;modeOptions();
  dialog.showModal();
 }
 $('difficulty').onchange=info;
 $('options').onclick=$('new').onclick=()=>showSettings('Nytt spel');
 $('cancel').onclick=()=>dialog.close();
-$('start').onclick=start;
+$('start').onclick=()=>{
+ if(!memory)return start();
+ startMemo($('difficulty').selectedIndex,$('topic').value);
+ dialog.close();gameView();
+};
+const cards=$('cards'), memoStatus=$('memoStatus');
+let memory=false, memo, resumeClock=false;
+const swedishNumbers='noll ett två tre fyra fem sex sju åtta nio tio elva tolv tretton fjorton femton sexton sjutton arton nitton tjugo tjugoett tjugotvå tjugotre tjugofyra tjugofem tjugosex tjugosju tjugoåtta tjugonio trettio'.split(' ');
+function pairPool(category){
+ const unique=new Map();
+ for(const [fr,sv] of shuffle(bank.filter(row=>category==='Blandat'||row.includes(category)))){
+  const meaning=({pappa:'far',mamma:'mor'})[sv]||sv;
+  unique.set(meaning,{fr,sv:swedishNumbers[sv]||sv});
+ }
+ return [...unique.values()];
+}
+function updateScore(){
+ $('moves').textContent=memo.moves+' försök';
+ $('pairs').textContent=memo.found+' / '+memo.size+' par';
+}
+function fitWords(){
+ if(!memory)return;
+ for(const el of cards.querySelectorAll('b')){
+  el.style.fontSize='';
+  const len=Math.max(...el.textContent.split(/[ -]/).map(s=>s.length));
+  el.style.fontSize=Math.max(11,Math.min(17,Math.floor(el.clientWidth/(len*.57))))+'px';
+  while(el.scrollHeight>el.parentElement.clientHeight-32 && parseInt(el.style.fontSize)>11){
+   el.style.fontSize=parseInt(el.style.fontSize)-1+'px';
+  }
+ }
+}
+function reveal(card,open){
+ card.button.classList.toggle('open',open);
+ const language=card.lang==='fr'?'Franska':'Svenska';
+ card.button.setAttribute('aria-label',open?
+  (card.kept?'Hittat par. ':'')+language+', '+card.pair[card.lang]:'Vänd kort '+card.pos);
+}
+function startMemo(difficulty,category){
+ const pool=pairPool(category);
+ const size=Math.min([4,6,8][difficulty],pool.length);
+ const pairs=pool.slice(0,size);
+ memo={difficulty,category,size,found:0,moves:0,first:null,locked:false};
+ $('memoOptions').textContent=levels[difficulty]+' ⌄';
+ updateScore();
+ memoStatus.textContent='Vänd två kort. Para ihop svenska och franska ord.';
+ cards.replaceChildren();
+ cards.style.setProperty('--cols',size===6?3:size===4?2:4);
+ const deck=shuffle(pairs.flatMap(pair=>['fr','sv'].map(lang=>({pair,lang}))));
+ deck.forEach((card,i)=>{
+  const button=$('tile').content.firstElementChild.cloneNode(true);
+  card.button=button;card.pos=i+1;
+  const text=button.querySelector('b');
+  text.lang=card.lang;
+  text.textContent=card.pair[card.lang];
+  if(card.lang==='sv')button.querySelector('i').classList.add('se');
+  button.onclick=()=>flip(card);
+  reveal(card,false);cards.append(button);
+ });
+ fitWords();
+}
+function flip(card){
+ if(memo.locked||card===memo.first)return;
+ if(card.kept){say(card.pair);return}
+ reveal(card,true);
+ if(card.lang==='fr')say(card.pair);
+ if(!memo.first){
+  memo.first=card;
+  memoStatus.textContent='Vänd ett kort till.';
+  return;
+ }
+ const first=memo.first;
+ memo.first=null;memo.moves++;
+ const current=memo;
+ if(first.pair!==card.pair){
+  memo.locked=true;updateScore();
+  memoStatus.textContent='Inget par den här gången!';
+  setTimeout(()=>{
+   if(memo!==current)return;
+   reveal(first,false);reveal(card,false);
+   memo.locked=false;
+   memoStatus.textContent='Försök igen!';
+  },1250);
+  return;
+ }
+ const {fr,sv}=card.pair;
+ for(const c of [first,card]){
+  c.kept=true;
+  c.button.style.setProperty('--pair',colors[memo.found]);
+  c.button.classList.add('kept');reveal(c,true);
+ }
+ memo.found++;updateScore();
+ memoStatus.textContent='Bravo !  '+fr+' – '+sv;
+ if(memo.found===memo.size){
+  let record='';
+  try{
+   const key='memory.v1.'+memo.category+'.'+memo.size;
+   const best=Number(localStorage.getItem(key));
+   if(!best||memo.moves<best){localStorage.setItem(key,String(memo.moves));record=' Nytt rekord!'}
+   else record=' Rekord: '+best+' försök.';
+  }catch{}
+  memoStatus.textContent='Bravo ! Alla '+memo.size+' par på '+memo.moves+' försök.'+record;
+  $('new').textContent='↻  Spela igen';
+ }
+}
+function gameView(){
+ memory=location.hash==='#memory';
+ document.body.classList.toggle('memory',memory);
+ $('memSection').hidden=!memory;
+ $('wordSection').hidden=memory;
+ document.querySelector('h1').textContent=memory?'Memory':'Mots cachés';
+ document.title=memory?'Memory · Franska':'Mots cachés · Hitta orden';
+ $('memoryLink').removeAttribute('aria-current');
+ $('wordsLink').removeAttribute('aria-current');
+ $(memory?'memoryLink':'wordsLink').setAttribute('aria-current','page');
+ dialog.close();help.hidden=true;
+ if(memory){
+  if(started!==null){elapsed+=performance.now()-started;started=null;resumeClock=true}
+  if(!memo)startMemo(1,'Blandat');
+  fitWords();
+ }else if(resumeClock){started=performance.now();resumeClock=false}
+ $('new').textContent=memory&&memo.found===memo.size?'↻  Spela igen':'↻  Nytt spel';
+ window.scrollTo(0,0);
+}
+function modeOptions(){
+ const select=$('difficulty');
+ const small=memory&&$('topic').value==='1C';
+ [4,6,8].forEach((size,i)=>{
+  const n=7+i*2;
+  select.options[i].textContent=levels[i]+' · '+(memory?size+' par':n+' × '+n);
+  select.options[i].disabled=small&&i>0;
+ });
+ if(small)select.selectedIndex=0;
+ info();
+}
+$('memoOptions').onclick=()=>showSettings('Nytt spel');
+$('topic').onchange=modeOptions;
+window.addEventListener('resize',fitWords);
+window.addEventListener('hashchange',gameView);
 start();
+gameView();
 </script>
 </html>

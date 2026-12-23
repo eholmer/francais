@@ -174,6 +174,46 @@ body.memory #sound{padding:0 12px}
 .open .face{transform:rotateY(0)}
 .kept .face:after{content:'✓';position:absolute;right:7px;top:5px;font-size:13px}
 @media(prefers-reduced-motion:reduce){.tile>span{transition:none}}
+nav a{white-space:nowrap;font-size:clamp(15px,4.6vw,21px)}
+@media(max-width:460px){nav{gap:5px}nav svg{display:none}}
+body.cross main{display:block;width:min(100%,520px)}
+body.cross header{height:67px;width:100%}
+body.cross h1{font-size:clamp(33px,9vw,40px)}
+body.cross #count,body.cross #list,body.cross #listen{display:none}
+body.cross aside .row{justify-content:center}
+body.cross nav{margin:8px 0}
+#crossSection{touch-action:manipulation}
+#crossSection .row{font-size:13px;margin:9px 0}
+#crossSection button{min-height:0;padding:0 7px;height:37px}
+#crossOptions{background:var(--ink);color:white}
+#crossHint{background:var(--yellow)}
+#crossHint:disabled{opacity:.55}
+#crossGrid{display:grid;container-type:inline-size;width:min(100%,46svh);margin:auto;background:radial-gradient(#ffffff25 1px,transparent 1.3px) 0 0/5px 5px,var(--ink);border:var(--rule);box-shadow:2px 2px var(--ink)}
+#crossGrid button{border:1px solid var(--ink);border-radius:0;height:100%;min-width:0;padding:0;position:relative;font-size:calc(52cqw / var(--size));line-height:1}
+#crossGrid small{position:absolute;top:3%;left:5%;margin:0;font:800 calc(28cqw / var(--size))/1 system-ui}
+#crossGrid b{position:absolute;bottom:10%}
+#crossGrid .fixed{background:#00c69b}
+#crossGrid .selected{background:var(--yellow)}
+#crossGrid .current{background:var(--blue);color:white}
+#crossGrid .wrong{background:#c91d18;color:white}
+#crossGrid .wrong.current{outline:2px solid white;outline-offset:-4px}
+#clueBox{display:grid;grid-template-columns:37px 1fr 37px;align-items:center;text-align:center;gap:6px;min-height:71px;margin:10px 0;padding:4px;background:var(--paper);border:var(--rule);box-shadow:2px 2px var(--ink);font-weight:750;font-size:15px;line-height:1.22}
+#clueBox button{font-size:29px;background:var(--yellow)}
+#clueNo{color:#224ba5;font-size:12px}
+#keys div{display:flex;justify-content:center;gap:3px;margin:0 0 5px}
+#keys button{width:calc(10% - 3px);padding:0;font-size:16px;box-shadow:1px 2px var(--ink);height:clamp(34px,5.1svh,47px)}
+#keys button:active{background:var(--yellow)}
+#keys button[aria-label]{width:17%;background:var(--red);color:white}
+#crossStatus{text-align:center;font-size:13px;font-weight:650;min-height:20px;margin-top:8px}
+@media(max-height:795px){body.cross header{display:none}body.cross main{padding-top:1px}#crossGrid{width:min(100%,43svh)}}
+@media(max-height:620px){
+ #crossSection .row{margin:5px 0}
+ #clueBox{margin:6px 0;min-height:60px}
+ #keys button{height:31px}
+ #crossGrid{width:min(100%,41svh)}
+}
+@media(min-height:796px) and (max-height:870px){#crossGrid{width:min(100%,43svh)}}
+@media(max-width:355px){#crossSection .row{font-size:11px}#clueBox{font-size:13px}}
 </style>
 <main>
 <header>
@@ -202,7 +242,14 @@ body.memory #sound{padding:0 12px}
 <nav aria-label="Välj spel">
 <a href="#mots" id="wordsLink"><svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>Mots cachés</a>
 <a href="#memory" id="memoryLink"><svg class="icon" viewBox="0 0 24 24"><rect x="10" y="6" width="11" height="15" rx="2"/><path d="M7 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8"/></svg>Memory</a>
+<a href="#croises" id="crossLink" lang="fr">Mots croisés</a>
 </nav>
+<section id="crossSection" hidden>
+<div class="row"><button id="crossOptions"></button><strong id="crossCount"></strong><button id="crossHint">Visa bokstav</button></div>
+<div id="crossGrid"></div>
+<div id="clueBox"><button id="prevClue" aria-label="Föregående ord">‹</button><div aria-live="polite"><b id="clueNo"></b><div id="clue"></div></div><button id="nextClue" aria-label="Nästa ord">›</button></div>
+<div id="keys"></div><p id="crossStatus" role="status"></p>
+</section>
 <section id="memSection" hidden>
 <div id="memo">
 <div class="row"><button id="memoOptions">Medel ⌄</button><span id="moves"></span><span id="pairs"></span></div>
@@ -243,6 +290,7 @@ body.memory #sound{padding:0 12px}
 <button class="primary" id="start">Starta spel</button><button id="cancel">Tillbaka</button>
 </dialog>
 <script src="fr-audio.js"></script>
+<script src="verbs.js"></script>
 <script>
 const bank = [
 ["bonjour","hej","BONJOUR"],
@@ -453,7 +501,7 @@ function say(item){
  if(!sound)return;
  help.hidden=true;
  const id=++playId;
- const clip=window.frenchAudio?.[item.fr];
+ const clip=window.frenchAudio?.[item.fr]||window.verbAudio?.[item.fr];
  player.pause();
  stopSpeech();
  function fallback(){
@@ -610,10 +658,14 @@ game.onpointerup=e=>{
    else record=' Rekord: '+time(old)+'.';
   }catch{}
   const completed=round;
-  setTimeout(()=>{if(!memory&&round===completed&&!dialog.open)showSettings('Bravo ! 🎉','Du hittade alla '+found+' ord på '+time(elapsed)+'. Ledtrådar: '+hints+'.'+record);},550);
+  setTimeout(()=>{if(!cross&&!memory&&round===completed&&!dialog.open)showSettings('Bravo ! 🎉','Du hittade alla '+found+' ord på '+time(elapsed)+'. Ledtrådar: '+hints+'.'+record);},550);
  }
 };
 function info(){
+ if(cross){
+  $('info').textContent=['Svenska ledtrådar.','Svenska och franska ledtrådar, även verb.','Mest franska ledtrådar. Du kan visa tre bokstäver.'][$('difficulty').selectedIndex]+' Skriv på franska utan artikel, bindestreck eller accenter. Skriv Œ som OE. Tryck igen på en korsning för att byta riktning.';
+  return;
+ }
  if(memory){
   $('info').textContent='Para ihop ett svenskt ord med samma ord på franska. Rätt par ligger kvar. Tryck på ett par för att höra uttalet.'+($('topic').value==='1C'?' I 1C finns bara tillräckligt med ord för 4 par.':'');
   return;
@@ -623,7 +675,8 @@ function info(){
 function showSettings(title,result){
  clearSelection();$('title').textContent=title;
  $('result').hidden=!result;$('result').textContent=result||'';
- $('difficulty').selectedIndex=memory?memo.difficulty:level;
+ $('topic').parentElement.hidden=cross;
+ $('difficulty').selectedIndex=cross?puzzle.l:memory?memo.difficulty:level;
  $('topic').value=memory?memo.category:topic;modeOptions();
  dialog.showModal();
 }
@@ -631,12 +684,13 @@ $('difficulty').onchange=info;
 $('options').onclick=$('new').onclick=()=>showSettings('Nytt spel');
 $('cancel').onclick=()=>dialog.close();
 $('start').onclick=()=>{
+ if(cross){startCross($('difficulty').selectedIndex);gameView();return}
  if(!memory)return start();
  startMemo($('difficulty').selectedIndex,$('topic').value);
  dialog.close();gameView();
 };
 const cards=$('cards'), memoStatus=$('memoStatus');
-let memory=false, memo, resumeClock=false;
+let cross=false,memory=false, memo, resumeClock=false;
 const swedishNumbers='noll ett två tre fyra fem sex sju åtta nio tio elva tolv tretton fjorton femton sexton sjutton arton nitton tjugo tjugoett tjugotvå tjugotre tjugofyra tjugofem tjugosex tjugosju tjugoåtta tjugonio trettio'.split(' ');
 function pairPool(category){
  const unique=new Map();
@@ -739,22 +793,26 @@ function flip(card){
  }
 }
 function gameView(){
+ cross=location.hash==='#croises';
+ document.body.classList.toggle('cross',cross);
+ $('crossSection').hidden=!cross;
+ $('crossLink').removeAttribute('aria-current');
  memory=location.hash==='#memory';
  document.body.classList.toggle('memory',memory);
  $('memSection').hidden=!memory;
- $('wordSection').hidden=memory;
- document.querySelector('h1').textContent=memory?'Memory':'Mots cachés';
- document.title=memory?'Memory · Franska':'Mots cachés · Hitta orden';
+ $('wordSection').hidden=memory||cross;
+ document.querySelector('h1').textContent=cross?'Mots croisés':memory?'Memory':'Mots cachés';
+ document.title=cross?'Mots croisés · Franska':memory?'Memory · Franska':'Mots cachés · Hitta orden';
  $('memoryLink').removeAttribute('aria-current');
  $('wordsLink').removeAttribute('aria-current');
- $(memory?'memoryLink':'wordsLink').setAttribute('aria-current','page');
+ $(cross?'crossLink':memory?'memoryLink':'wordsLink').setAttribute('aria-current','page');
  dialog.close();help.hidden=true;
- if(memory){
+ if(memory||cross){
   if(started!==null){elapsed+=performance.now()-started;started=null;resumeClock=true}
-  if(!memo)startMemo(1,'Blandat');
-  fitWords();
+  if(cross){if(!puzzle)startCross(1)}
+  else{if(!memo)startMemo(1,'Blandat');fitWords()}
  }else if(resumeClock){started=performance.now();resumeClock=false}
- $('new').textContent=memory&&memo.found===memo.size?'↻  Spela igen':'↻  Nytt spel';
+ $('new').textContent=(cross&&puzzle.placed.every(w=>w.done)||memory&&memo.found===memo.size)?'↻  Spela igen':'↻  Nytt spel';
  window.scrollTo(0,0);
 }
 function modeOptions(){
@@ -762,7 +820,7 @@ function modeOptions(){
  const small=memory&&$('topic').value==='1C';
  [4,6,8].forEach((size,i)=>{
   const n=7+i*2;
-  select.options[i].textContent=levels[i]+' · '+(memory?size+' par':n+' × '+n);
+  select.options[i].textContent=levels[i]+' · '+(cross?[6,10,14][i]+' ord':memory?size+' par':n+' × '+n);
   select.options[i].disabled=small&&i>0;
  });
  if(small)select.selectedIndex=0;
@@ -772,6 +830,250 @@ $('memoOptions').onclick=()=>showSettings('Nytt spel');
 $('topic').onchange=modeOptions;
 window.addEventListener('resize',fitWords);
 window.addEventListener('hashchange',gameView);
+const definitions=new Map([["bonjour",["Hälsning på dagen","On le dit pour saluer le matin."]],["bonsoir",["Hälsning på kvällen","On le dit pour saluer le soir."]],["salut",["Kort, informellt hej","Un petit bonjour entre amis."]],["bienvenue",["Det säger du när någon kommer hem till dig","« ___ chez moi ! » (pour accueillir)"]],["ciao",["Italienskt hej då som också används i Frankrike","Au revoir, à l’italienne !"]],["monsieur",["Herr, före ett efternamn","Le titre de M. Dupont, en entier."]],["madame",["Fru, före ett efternamn","Le titre de Mme Dupont, en entier."]],["garçon",["En kille","Une fille et un ___ (deux enfants)."]],["fille",["En tjej eller en dotter","Un garçon et une ___ (deux enfants)."]],["femme",["En vuxen person, hon","Une fille devenue adulte."]],["homme",["En vuxen person, han","Un garçon devenu adulte."]],["papa",["Det brukar ett barn kalla sin far","Le mot affectueux pour « père »."]],["père",["Far, i ett släktträd","Le mot pour « papa » dans un arbre généalogique."]],["maman",["Det brukar ett barn kalla sin mor","Le mot affectueux pour « mère »."]],["mère",["Mor, i ett släktträd","Le mot pour « maman » dans un arbre généalogique."]],["frère",["Ett syskon som är en kille","Le fils de mes parents, si je suis leur fille."]],["sœur",["Ett syskon som är en tjej","La fille de mes parents, si je suis leur fils."]],["elle",["Hon, som i ”hon är glad”","Marie est là. ___ est là."]],["nous",["Vi, du och jag","Toi et moi, ___ sommes amis."]],["vous",["Ni, när du talar till flera","Paul et Léa, ___ êtes là ?"]],["moi",["Jag, som i ”vem? jag!”","C’est à ___ ! (min tur)"]],["toi",["Du, som i ”och du?”","Moi, ça va. Et ___ ?"]],["oui",["Ett jakande svar","Le contraire de « non »."]],["non",["Ett nekande svar","Le contraire de « oui »."]],["pardon",["Det säger du när du råkar stöta till någon","Je suis désolé, je demande ___."]],["pourquoi",["Frågar efter en orsak","On répond « parce que » à cette question."]],["vrai",["Motsatsen till falskt","Le contraire de « faux »."]],["vraiment",["På riktigt","Tu es sûr ? Tu le penses ___ ?"]],["bon",["God, om en kaka (un gâteau)","Ce gâteau est ___ ! (délicieux)"]],["bonne",["God, om en glass","Cette glace est ___ ! (délicieuse)"]],["malade",["Inte frisk","J’ai de la fièvre. Je suis ___."]],["làbas",["På en plats långt bort","Pas ici, mais ___, au loin."]],["point",["Tecknet i slutet av ett påstående","Le petit signe qui termine cette phrase."]],["lit",["Här lägger du dig på kvällen","On dort dedans."]],["lampe",["Den lyser på skrivbordet","On l’allume pour lire le soir."]],["tableau",["En målad bild på väggen","Une peinture de Picasso."]],["fenêtre",["Du ser ut genom den","On l’ouvre pour aérer la chambre."]],["livre",["Har sidor och kapitel","On tourne ses pages pour lire."]],["vélo",["Två hjul och pedaler","On pédale pour avancer."]],["maison",["En byggnad där man bor","Elle a un toit, des murs et une porte."]],["chat",["Ett djur som jamar","Il dit « miaou »."]],["voiture",["En bil med fyra hjul","On la conduit sur la route."]],["jour",["24 timmar","Il dure 24 heures."]],["journée",["En hel dag, från morgon till kväll","Bonne ___ ! (du matin au soir)"]],["semaine",["Sju dagar","Elle dure sept jours."]],["mois",["En tolftedel av ett år","Il y en a douze dans une année."]],["année",["Tolv månader, som i ”gott nytt år”","Bonne ___ ! Le 1er janvier."]],["mais",["Visar en motsats mellan två påståenden","Je veux venir, ___ je ne peux pas."]],["perroquet",["Fågel som kan härma tal","Un oiseau qui peut répéter tes mots."]],["seulement",["Bara, inget mer","Rien de plus, uniquement."]],["alors",["Då så, okej","Et ___ ? (och än sen?)"]],["youpi",["Ett glatt rop när du vinner","Un cri de joie quand on gagne."]],["avec",["Tillsammans med","Le contraire de « sans »."]],["chaise",["En sittplats med ryggstöd","On s’assoit dessus à table."]],["maintenant",["Just i denna stund","Pas hier, pas demain, tout de suite !"]],["train",["Går på räls","Il part de la gare sur des rails."]],["voyons",["Nu får vi se","___ voir ! (nu ska vi se)"]],["encore",["En gång till","Une fois de plus."]],["super",["Toppen!","Génial ! (commence par S)"]],["toujours",["Motsatsen till aldrig","Le contraire de « jamais »."]],["formidable",["Fantastisk, börjar på F","Excellent, magnifique ! (commence par F)"]],["dans",["Inuti","La clé est ___ la boîte, à l’intérieur."]],["regarde",["En uppmaning att titta","___ ! (demande à un ami de voir)"]],["nul",["Riktigt dålig","Le contraire de « super » (3 lettres)."]]]);
+const forms=[["être","je suis","suis"],["être","il est","est"],["être","nous sommes","sommes"],["être","vous êtes","êtes"],["être","ils sont","sont"],["avoir","nous avons","avons"],["avoir","vous avez","avez"],["avoir","elles ont","ont"],["jouer","je joue","joue"],["jouer","tu joues","joues"],["jouer","nous jouons","jouons"],["jouer","vous jouez","jouez"],["jouer","ils jouent","jouent"],["savoir","je sais","sais"],["savoir","elle sait","sait"],["savoir","nous savons","savons"],["savoir","vous savez","savez"],["savoir","ils savent","savent"],["s’appeler","je m’appelle","appelle"],["s’appeler","tu t’appelles","appelles"],["s’appeler","elle s’appelle","appelle"]];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const plain=s=>s.toUpperCase().replaceAll('Œ','OE').normalize('NFD').replace(/[^A-Z]/g,'');
+const recentKey='croises.recent.1';
+let recent=[];
+try{recent=JSON.parse(localStorage.getItem(recentKey)||'[]').slice(-36)}catch{}
+const weekdays=bank.filter(x=>x[0]==='lundi'||['mardi','mercredi','jeudi','vendredi','samedi','dimanche'].includes(x[0]));
+const months=bank.slice(bank.findIndex(x=>x[0]==='janvier'),bank.findIndex(x=>x[0]==='décembre')+1);
+const numbers=['zéro','un',...bank.filter(x=>x.includes('Tal')).map(x=>x[0])];
+numbers.splice(24,0,'vingt-quatre');
+function entries(level){
+ const words=bank.map(row=>{
+  const [fr,sv,raw]=row;
+  const word=plain(raw);
+  const direct=({bon:'God (maskulinum)',bonne:'God (femininum)','un jour':'En dag (un …)','une journée':'En dag (une …)'})[fr]||sv;
+  const [sw,french]=definitions.get(raw.toLowerCase())||[];
+  let simple=[direct],advanced=[];
+  if(sw){simple.push(sw);advanced.push(french)}
+  else if(row.includes('Tal')){
+   const n=Number(sv),a=1+Math.floor(Math.random()*(n-1)),b=n-a;
+   simple.push(a+' + '+b,swedishNumbers[n]);
+   advanced.push(numbers[a]+' plus '+numbers[b]);
+   if(n<30){
+    const c=1+Math.floor(Math.random()*(30-n));
+    simple.push((n+c)+' − '+c);
+    advanced.push(numbers[n+c]+' moins '+numbers[c]);
+   }
+  }else{
+   const days=weekdays.includes(row),cycle=days?weekdays:months,i=cycle.indexOf(row);
+   if(i<0)throw Error('Missing clue '+fr);
+   for(const step of [-2,-1,1,2]){
+    const ref=cycle[(i-step+cycle.length)%cycle.length];
+    const two=Math.abs(step)===2;
+    simple.push((two?'Två ':'En ')+(days?(two?'dagar':'dag'):(two?'månader':'månad'))+(step>0?' efter ':' före ')+ref[1]);
+    advanced.push((two?'Deux ':'Un ')+(days?(two?'jours':'jour'):'mois')+(step>0?' après ':' avant ')+ref[0]);
+   }
+  }
+  const choices=level===0?(Math.random()<.65?[direct]:simple):level===1?[...simple,...advanced]:Math.random()<.83?advanced:simple.slice(1);
+  const unused=choices.filter(c=>!recent.some(r=>r[1]===c));
+  return {fr,word,clue:pick(unused.length?unused:choices),answer:raw.replaceAll('Œ','OE')};
+ });
+ if(level)for(const [verb,fr,form] of forms){
+  const prefix=fr.slice(0,-form.length);
+  const sw={être:'vara',avoir:'ha',jouer:'spela',savoir:'veta','s’appeler':'heta'}[verb];
+  words.push({fr,word:plain(form),answer:form.toUpperCase(),clue:prefix+'___ ('+verb+(level===1?' · '+sw:'')+', présent)',verb:true});
+ }
+ return words;
+}
+// A stride of 100 keeps adjacent rows separate even before cropping.
+function layout(level){
+ const limit=[9,11,13][level],target=[6,10,14][level];
+ const pool=entries(level).filter(w=>w.word.length<=limit);
+ const seen=new Set(recent.map(r=>r[0]));
+ let best,score=-Infinity;
+ for(let pass=0;pass<14;pass++){
+  const occupied=new Map(),placed=[];
+  let left=50,right=50,top=50,bottom=50;
+  const candidates=shuffle(pool.slice()).sort((a,b)=>Number(seen.has(a.word))-Number(seen.has(b.word)));
+  function put(item,start,d){
+   const path=Array.from(item.word,(_,i)=>start+i*d);
+   path.forEach((p,i)=>{
+    left=Math.min(left,p%100);right=Math.max(right,p%100);
+    top=Math.min(top,Math.floor(p/100));bottom=Math.max(bottom,Math.floor(p/100));
+    occupied.set(p,{letter:item.word[i],d:occupied.has(p)?0:d});
+   });
+   placed.push({...item,path,d});
+   candidates.splice(candidates.indexOf(item),1);
+  }
+  const seed=candidates.slice(0,9).sort((a,b)=>b.word.length-a.word.length)[0];
+  put(seed,5050,pick([1,100]));
+  while(placed.length<target){
+   let choice,high=-Infinity;
+   for(const w of candidates){
+    const len=w.word.length;
+    for(const [p,cell] of occupied){
+     if(!cell.d)continue;
+     const d=101-cell.d,side=cell.d;
+     for(let i=w.word.indexOf(cell.letter);i>=0;i=w.word.indexOf(cell.letter,i+1)){
+      const a=p-i*d,z=a+(len-1)*d;
+      if(occupied.has(a-d)||occupied.has(z+d))continue;
+      const width=Math.max(right,z%100)-Math.min(left,a%100)+1;
+      const height=Math.max(bottom,Math.floor(z/100))-Math.min(top,Math.floor(a/100))+1;
+      if(width>limit||height>limit)continue;
+      let hits=0,ok=true;
+      for(let j=0;j<len;j++){
+       const q=a+j*d,c=occupied.get(q);
+       if(c?c.d!==side||c.letter!==w.word[j]:occupied.has(q-side)||occupied.has(q+side)){ok=false;break}
+       if(c)hits++;
+      }
+      if(!ok||hits===len)continue;
+      const rank=hits*4+Math.random()*5-(seen.has(w.word)?4:0)-Math.abs(width-height)*.25+(w.verb&&!placed.some(v=>v.verb)?1:0);
+      if(rank>high){high=rank;choice=[w,a,d]}
+     }
+    }
+    if(choice&&high>8)break;
+   }
+   if(!choice)break;
+   put(...choice);
+  }
+  const value=(placed.some(w=>w.verb)?8:0)+placed.length*100+placed.reduce((s,w)=>s+w.word.length-(seen.has(w.word)?2:0),0)-occupied.size;
+  if(value>score){best={placed,left,right,top,bottom};score=value}
+  if(pass>=2&&best.placed.length===target)break;
+ }
+ return best;
+}
+let puzzle;
+const grid=$('crossGrid'),status=$('crossStatus');
+function startCross(l){
+ const {placed,left,right,top,bottom}=layout(l);
+ recent=recent.concat(placed.map(w=>[w.word,w.clue])).slice(-36);
+ try{localStorage.setItem(recentKey,JSON.stringify(recent))}catch{}
+ placed.sort((a,b)=>a.path[0]-b.path[0]||a.d-b.d);
+ const cells=new Map(),starts=new Map();
+ for(const w of placed){
+  if(!starts.has(w.path[0]))starts.set(w.path[0],starts.size+1);
+  w.number=starts.get(w.path[0]);
+  w.path.forEach((p,i)=>{
+   if(!cells.has(p))cells.set(p,{value:'',key:w.word[i],words:[]});
+   cells.get(p).words.push(w);
+  });
+ }
+ puzzle={l,placed,cells,active:placed[0],cursor:placed[0].path[0],used:0};
+ grid.replaceChildren();
+ const cols=right-left+1,rows=bottom-top+1;
+ grid.style.setProperty('--size',Math.max(cols,rows));
+ grid.style.gridTemplateColumns='repeat('+cols+',1fr)';
+ grid.style.aspectRatio=cols+'/'+rows;
+ for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+  const p=y*100+x,c=cells.get(p);
+  if(!c){grid.append(document.createElement('span'));continue}
+  const el=document.createElement('button');
+  if(starts.has(p)){
+   const n=document.createElement('small');n.textContent=starts.get(p);el.append(n);
+  }
+  c.label=document.createElement('b');el.append(c.label);
+  c.el=el;el.onclick=()=>{
+   const w=puzzle.active;
+   const next=puzzle.cursor===p&&c.words.length>1?c.words.find(v=>v!==w):
+    c.words.includes(w)&&!w.done?w:c.words.find(v=>!v.done)||c.words[0];
+   puzzle.active=next;puzzle.cursor=p;
+   if(next.done){status.textContent=next.fr;say(next)}
+   else status.textContent='Tryck igen i en korsning för att byta riktning.';
+   paint();
+  };
+  grid.append(el);
+ }
+ $('crossOptions').textContent=levels[l]+' ⌄';
+ status.textContent='Skriv på franska utan artikel, bindestreck eller accenter.';
+ paint();
+}
+function paint(){
+ const {placed,active:w,cursor,cells,l,used}=puzzle;
+ const solved=placed.filter(v=>v.done).length;
+ $('crossCount').textContent=solved+' / '+placed.length+' ord';
+ $('crossHint').disabled=solved===placed.length||w.done||l===2&&used>=3;
+ $('crossHint').textContent='Visa bokstav'+(l===2?' · '+(3-used):'');
+ $('clueNo').textContent=w.number+(w.d===1?' → ':' ↓ ')+w.word.length+' bokstäver';
+ $('clue').textContent=w.clue;
+ for(const [p,c] of cells){
+  const i=w.path.indexOf(p);
+  c.el.className=[i>=0?'selected':'',c.fixed?'fixed':'',cursor===p?'current':'',c.error?'wrong':''].join(' ');
+  const complete=i>=0&&w.done?w:c.words.find(v=>v.done);
+  c.label.textContent=complete?complete.answer[complete.path.indexOf(p)]:c.value;
+  c.el.setAttribute('aria-label',c.words.map(v=>v.number+(v.d===1?' vågrätt':' lodrätt')).join(', ')+', '+(c.label.textContent||'tom'));
+ }
+}
+function nextClue(step){
+ const {placed,cells,active}=puzzle;
+ let i=placed.indexOf(active);
+ for(let k=0;k<placed.length;k++){
+  i=(i+step+placed.length)%placed.length;
+  if(!placed[i].done||placed.every(v=>v.done))break;
+ }
+ const w=placed[i];
+ puzzle.active=w;
+ puzzle.cursor=w.path.find(p=>!cells.get(p).value)??w.path.find(p=>!cells.get(p).fixed)??w.path[0];
+ paint();
+}
+function enter(key){
+ const {cells,active:w,cursor:p,placed}=puzzle;
+ if(w.done)return;
+ const path=w.path,i=path.indexOf(p);
+ const order=path.slice(i).concat(path.slice(0,i));
+ if(key==='Backspace'){
+  const pos=(!cells.get(p).fixed&&cells.get(p).value)?p:path.slice(0,i).reverse().find(q=>!cells.get(q).fixed);
+  if(pos!==undefined){const c=cells.get(pos);c.value='';c.error=false;puzzle.cursor=pos}
+  status.textContent='';paint();return;
+ }
+ const hint=key==='?';
+ if(hint&&$('crossHint').disabled)return;
+ const pos=order.find(q=>!cells.get(q).fixed&&(!hint||cells.get(q).value!==cells.get(q).key));
+ if(pos===undefined)return;
+ const c=cells.get(pos);
+ if(hint){puzzle.used++;c.fixed=true}
+ c.value=hint?c.key:key;c.error=false;
+ status.textContent='';
+ const done=placed.filter(v=>!v.done&&v.path.every(q=>cells.get(q).value===cells.get(q).key));
+ for(const v of done){
+  v.done=true;
+  v.path.forEach(q=>{const cell=cells.get(q);cell.fixed=true;cell.error=false});
+ }
+ if(done.length){
+  const last=done.includes(w)?w:done[0];
+  say(last);
+  status.textContent='Bravo ! '+done.map(v=>v.fr).join(' · ');
+ }
+ if(placed.every(v=>v.done)){
+  status.textContent='Bravo ! Alla rätt! Visade bokstäver: '+puzzle.used+'.';
+  $('new').textContent='↻  Spela igen';paint();return;
+ }
+ if(w.done){nextClue(1);return}
+ const j=path.indexOf(pos);
+ const blank=path.slice(j+1).concat(path.slice(0,j)).find(q=>!cells.get(q).value);
+ if(blank!==undefined)puzzle.cursor=blank;
+ else{
+  for(const q of path){const cell=cells.get(q);cell.error=cell.value!==cell.key}
+  puzzle.cursor=path.find(q=>cells.get(q).error);
+  status.textContent='Kontrollera de röda bokstäverna.';
+ }
+ paint();
+}
+$('crossHint').onclick=()=>enter('?');
+$('prevClue').onclick=()=>nextClue(-1);
+$('nextClue').onclick=()=>nextClue(1);
+$('crossOptions').onclick=()=>showSettings('Nytt korsord');
+for(const row of ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM⌫']){
+ const div=document.createElement('div');
+ for(const char of row){
+  const b=document.createElement('button');b.textContent=char;
+  if(char==='⌫')b.setAttribute('aria-label','Radera');
+  b.onclick=()=>enter(char==='⌫'?'Backspace':char);div.append(b);
+ }
+ $('keys').append(div);
+}
+document.addEventListener('keydown',e=>{
+ if(!cross||dialog.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ const key=plain(e.key);
+ if(e.key==='Backspace')enter(e.key);
+ else if(key.length===1&&e.key.length===1)enter(key);
+ else if(['ArrowRight','ArrowDown','ArrowUp','ArrowLeft'].includes(e.key))nextClue(['ArrowRight','ArrowDown'].includes(e.key)?1:-1);
+ else return;
+ e.preventDefault();
+});
 start();
 gameView();
 </script>

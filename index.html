@@ -1,35 +1,399 @@
 <!doctype html>
-<html lang="fr">
+<html lang="sv">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bonjour le monde !</title>
+<meta name="theme-color" content="#f3f0ff">
+<title>Mots cachés · Hitta orden</title>
 <style>
-  body { margin:0; min-height:100vh; min-height:100svh; display:grid; place-items:center;
-    text-align:center; background:#fff8e9; color:#173588; font-family:system-ui,sans-serif }
-  h1 { font-size:clamp(3rem,12vw,6rem); letter-spacing:-.06em; line-height:1; margin:.35em 0 }
-  span { color:#e44434 }
-  summary { cursor:pointer; padding:14px 24px; background:#173588; color:white;
-    font-weight:650; border-radius:2rem; display:inline-block }
-  p { font-size:1.5rem; font-weight:700; margin:.6em 0 }
+*{box-sizing:border-box}
+:root{--ink:#242049;--violet:#6341d8;--edge:#ded8f5}
+body{margin:0;background:#f3f0ff;color:var(--ink);font:500 16px system-ui,sans-serif}
+main{width:min(100%,470px);padding:16px 16px 32px;margin:auto}
+button,select{font:inherit;font-weight:700;color:inherit;background:white;cursor:pointer;border:1px solid var(--edge);border-radius:16px;padding:0 14px;min-height:44px;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button,header,.row,.inline{display:flex;align-items:center;justify-content:center;gap:7px}
+header,.row{justify-content:space-between}
+header{position:relative;height:93px}
+.flag{display:inline-block;width:25px;height:16px;border-radius:4px;background:linear-gradient(90deg,#2445b5 33%,white 33% 67%,#ff5757 67%)}
+.brand{font-size:11px;font-weight:850;letter-spacing:2px;color:var(--violet);justify-content:flex-start}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,8.7vw,41px);letter-spacing:-.055em;font-weight:900;margin-top:3px}
+#cat{width:30%;height:100%;align-self:end}
+#bar{background:white;border-radius:24px;padding:10px 10px 12px;box-shadow:0 4px 0 #e3dcfa,0 8px 26px #4634860c}
+#bar .row{padding:0 3px 8px;border-bottom:1px solid #efecf9;margin-bottom:8px;font-size:14px;font-weight:750}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hint{background:#ffefb5;color:#664310;border:none;font-size:13px;border-radius:14px;padding:0 10px}
+#clock{font-variant-numeric:tabular-nums}
+#game{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;aspect-ratio:1;display:grid;grid-template-columns:repeat(var(--n),1fr);container-type:inline-size}
+.cell{display:grid;place-items:center;position:relative;font-size:calc(54cqw / var(--n));font-weight:750;line-height:1;cursor:pointer}
+#lines{position:absolute;width:100%;height:100%;pointer-events:none}
+.tip{border-radius:50%;background:#ffdf72;outline:2px dashed #e2a72c;outline-offset:-3px}
+#status{font-size:13px;text-align:center;padding:11px 0 12px;color:#554b79;min-height:40px}
+h2{font-size:20px;letter-spacing:-.6px}
+#sound{background:none;border:none;padding:0 4px;color:var(--violet);font-size:13px}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:3px 0 13px}
+.word{border-radius:14px;min-height:41px;justify-content:flex-start;font-size:14px;text-align:left;padding:5px 10px;overflow-wrap:anywhere;line-height:1.2}
+.word:before{content:'';flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid #0001}
+.done{background:var(--c);border-color:transparent}
+.done:before{content:'✓';border:none;line-height:12px}
+small{display:block;font-size:12px;font-weight:500;margin-top:2px}
+.primary{width:100%;color:white;background:var(--violet);border:0;box-shadow:0 4px #43299d;min-height:50px}
+dialog{border:none;border-radius:25px;color:inherit;width:min(92%,380px);padding:24px}
+dialog::backdrop{background:#20164780}
+dialog p{margin:14px 0;font-size:15px;line-height:1.5}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0}
+select{display:block;width:100%;margin-top:5px}
+#cancel{margin:10px auto 0;border:none}
+[hidden]{display:none!important}
+@media(min-width:850px){main{width:844px;display:grid;grid-template-columns:460px 1fr;column-gap:30px}header{grid-column:1/3;width:460px;height:115px}aside{padding-top:2px}.word{min-height:53px}}
+@media(max-height:750px) and (max-width:849px){header{height:74px}main{padding-top:6px}}
 </style>
 <main>
-  <svg width="128" height="104" viewBox="0 0 128 104" aria-hidden="true">
-    <circle cx="64" cy="58" r="44" fill="#ffca41"/>
-    <g fill="#132d71">
-      <ellipse cx="49" cy="57" rx="4" ry="7"/>
-      <ellipse cx="79" cy="57" rx="4" ry="7"/>
-      <path d="M51 74Q64 88 77 74" fill="none" stroke="#132d71" stroke-width="4" stroke-linecap="round"/>
-      <g transform="rotate(-12 64 24)">
-        <rect x="58" y="0" width="7" height="15" rx="3"/>
-        <ellipse cx="60" cy="22" rx="51" ry="15"/>
-        <rect x="25" y="25" width="79" height="13" rx="6"/>
-      </g>
-    </g>
-  </svg>
-  <h1>Bonjour<br>le monde<span> !</span></h1>
-  <details lang="sv">
-    <summary>Visa på svenska</summary>
-    <p>Hej världen!</p>
-  </details>
+<header>
+<div><div class="brand inline"><i class="flag"></i> FRANSKA</div><h1 lang="fr">Mots cachés</h1></div>
+<svg id="cat" viewBox="0 0 132 108" aria-hidden="true">
+<g stroke="#242049" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#fffdf5" d="M37 106 Q39 77 63 77 Q91 76 94 106"/>
+<path stroke="#4965d6" stroke-width="6" d="M44 94H87M41 103H91"/>
+<path fill="#ff655e" d="M47 76L79 74L81 85L59 86L47 100L41 95L49 85Z"/>
+<path fill="#fffdf5" d="M29 52L29 21L50 34Q64 29 78 34L100 20L98 54C110 94 15 94 29 52Z"/>
+<path fill="#ffb6af" stroke="none" d="M34 41V30L44 37ZM86 37L95 30V42Z"/>
+<path d="M46 51v4M81 51v4" stroke-width="5"/>
+<path d="M57 63q4 5 7-2q3 7 7 2M62 59h4l-2 2Z" fill="#242049"/>
+<path d="M35 58l-15-3m15 9l-13 3m71-9l15-3m-15 9l13 3"/>
+<path stroke="#ffaba0" stroke-width="5" d="M42 63h5m34 0h5"/>
+<g transform="rotate(-13 58 26)" fill="#3348a6"><path d="M54 15l2-11 5 1-1 10"/><ellipse cx="57" cy="21" rx="33" ry="12"/><rect x="34" y="26" width="50" height="9" rx="4"/></g>
+<g transform="rotate(27 101 85)"><rect x="91" y="51" width="19" height="58" rx="10" fill="#ffca64"/><path stroke="#b86928" d="M92 68l9-5m-9 16l9-5m-9 16l9-5"/></g>
+<ellipse cx="85" cy="96" rx="10" ry="8" fill="#fffdf5"/>
+</g>
+<path fill="#9668eb" d="M13 68Q14 79 24 80Q14 82 13 93Q11 82 2 80Q11 78 13 68M118 18Q119 28 128 29Q119 30 118 40Q116 30 108 29Q116 27 118 18"/>
+</svg>
+</header>
+<section>
+<div id="bar"><div class="row">
+<button id="options"><span id="level"></span>⌄</button>
+<span class="inline"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="9"/><path d="M10 1h4m-2 8v5l3 1"/></svg><span id="clock">00:00</span></span>
+<button id="hint"><svg class="icon" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>Ledtråd</button>
+</div><div id="game"></div></div>
+<p id="status" role="status"></p>
+</section>
+<aside>
+<div class="row"><h2 id="count"></h2><button id="sound"></button></div>
+<div id="list"></div>
+<button class="primary" id="new">↻ &nbsp; Nytt spel</button>
+</aside>
 </main>
+<dialog id="settings">
+<h2 id="title">Nytt spel</h2><p id="result"></p>
+<label>Svårighetsgrad<select id="difficulty"><option>Lätt · 7 × 7</option><option selected>Medel · 9 × 9</option><option>Svår · 11 × 11</option></select></label>
+<label>Ordlista<select id="topic"></select></label>
+<p id="info"></p>
+<button class="primary" id="start">Starta spel</button><button id="cancel">Tillbaka</button>
+</dialog>
+<script>
+const bank = [
+["bonjour","hej","BONJOUR"],
+["bonsoir","god kväll","BONSOIR"],
+["salut","hej","SALUT"],
+["bienvenue","välkommen","BIENVENUE"],
+["ciao","hej då","CIAO"],
+["monsieur","herr","MONSIEUR","Familj"],
+["madame","fru","MADAME","Familj"],
+["un garçon","en pojke","GARÇON","Familj","2A"],
+["une fille","en flicka","FILLE","Familj","2A"],
+["une femme","en kvinna","FEMME","Familj"],
+["un homme","en man","HOMME","Familj"],
+["papa","pappa","PAPA","Familj"],
+["père","far","PÈRE","Familj"],
+["maman","mamma","MAMAN","Familj"],
+["mère","mor","MÈRE","Familj"],
+["frère","bror","FRÈRE","Familj"],
+["sœur","syster","SŒUR","Familj"],
+["elle","hon","ELLE"],
+["nous","vi","NOUS"],
+["vous","ni","VOUS"],
+["moi","jag","MOI"],
+["toi","du","TOI"],
+["oui","ja","OUI"],
+["non","nej","NON","2A"],
+["pardon","förlåt","PARDON"],
+["pourquoi ?","varför?","POURQUOI","2A"],
+["vrai","sant","VRAI"],
+["vraiment","verkligen","VRAIMENT"],
+["bon","god","BON"],
+["bonne","god","BONNE"],
+["malade","sjuk","MALADE"],
+["là-bas","där borta","LÀBAS"],
+["point","punkt","POINT"],
+["un lit","en säng","LIT","Saker"],
+["une lampe","en lampa","LAMPE","Saker"],
+["un tableau","en tavla","TABLEAU","Saker","2A"],
+["une fenêtre","ett fönster","FENÊTRE","Saker"],
+["un livre","en bok","LIVRE","Saker","2A"],
+["un vélo","en cykel","VÉLO","Saker","2A"],
+["une maison","ett hus","MAISON","Saker","2A"],
+["un chat","en katt","CHAT","Saker","2A"],
+["une voiture","en bil","VOITURE","Saker","2A"],
+["un jour","en dag","JOUR","Kalender"],
+["une journée","en dag","JOURNÉE","Kalender"],
+["la semaine","veckan","SEMAINE","Kalender"],
+["un mois","en månad","MOIS","Kalender"],
+["une année","ett år","ANNÉE","Kalender"],
+["lundi","måndag","LUNDI","Kalender"],
+["mardi","tisdag","MARDI","Kalender"],
+["mercredi","onsdag","MERCREDI","Kalender"],
+["jeudi","torsdag","JEUDI","Kalender"],
+["vendredi","fredag","VENDREDI","Kalender"],
+["samedi","lördag","SAMEDI","Kalender"],
+["dimanche","söndag","DIMANCHE","Kalender"],
+["janvier","januari","JANVIER","Kalender"],
+["février","februari","FÉVRIER","Kalender"],
+["mars","mars","MARS","Kalender"],
+["avril","april","AVRIL","Kalender"],
+["mai","maj","MAI","Kalender"],
+["juin","juni","JUIN","Kalender"],
+["juillet","juli","JUILLET","Kalender"],
+["août","augusti","AOÛT","Kalender"],
+["septembre","september","SEPTEMBRE","Kalender"],
+["octobre","oktober","OCTOBRE","Kalender"],
+["novembre","november","NOVEMBRE","Kalender"],
+["décembre","december","DÉCEMBRE","Kalender"],
+["deux","2","DEUX","Tal"],
+["trois","3","TROIS","Tal"],
+["quatre","4","QUATRE","Tal"],
+["cinq","5","CINQ","Tal"],
+["six","6","SIX","Tal"],
+["sept","7","SEPT","Tal"],
+["huit","8","HUIT","Tal"],
+["neuf","9","NEUF","Tal"],
+["dix","10","DIX","Tal"],
+["onze","11","ONZE","Tal"],
+["douze","12","DOUZE","Tal"],
+["treize","13","TREIZE","Tal"],
+["quatorze","14","QUATORZE","Tal"],
+["quinze","15","QUINZE","Tal"],
+["seize","16","SEIZE","Tal"],
+["dix-sept","17","DIXSEPT","Tal"],
+["dix-huit","18","DIXHUIT","Tal"],
+["dix-neuf","19","DIXNEUF","Tal"],
+["vingt","20","VINGT","Tal"],
+["vingt-et-un","21","VINGTETUN","Tal"],
+["vingt-deux","22","VINGTDEUX","Tal"],
+["vingt-trois","23","VINGTTROIS","Tal"],
+["vingt-cinq","25","VINGTCINQ","Tal"],
+["vingt-six","26","VINGTSIX","Tal"],
+["vingt-sept","27","VINGTSEPT","Tal"],
+["vingt-huit","28","VINGTHUIT","Tal"],
+["vingt-neuf","29","VINGTNEUF","Tal"],
+["trente","30","TRENTE","Tal"],
+["mais","men","MAIS","1C"],
+["le perroquet","papegojan","PERROQUET","1C"],
+["seulement","bara","SEULEMENT","1C"],
+["alors","så","ALORS","1C","2A"],
+["youpi !","jippi!","YOUPI","1C"],
+["avec","med","AVEC","2A"],
+["une chaise","en stol","CHAISE","2A"],
+["maintenant","nu","MAINTENANT","2A"],
+["un train","ett tåg","TRAIN","2A"],
+["voyons","nu får vi se","VOYONS","2A"],
+["encore","igen","ENCORE","2A"],
+["super !","toppen!","SUPER","2A"],
+["toujours","alltid","TOUJOURS","2A"],
+["formidable","fantastisk","FORMIDABLE","2A"],
+["dans","i","DANS","2A"],
+["regarde !","titta!","REGARDE","2A"],
+["nul","värdelös","NUL","2A"]
+];
+const $=id=>document.getElementById(id);
+const game=$('game'), dialog=$('settings'), statusLine=$('status');
+const colors=['#a2ecd8','#ffcca6','#c9bcff','#ffb9cf','#ffe694','#addbff','#c6ed95','#f3bef5','#ffc3bb','#90e5ed','#ded999','#abc0ff'];
+const levels=['Lätt','Medel','Svår'];
+const topics=['Blandat','Saker','Familj','Kalender','Tal','1C','2A'];
+for(const name of topics) $('topic').add(new Option(({Saker:'Saker och djur',Familj:'Personer och familj','1C':'1C · Tu as quel âge ?', '2A':'2A · Jeu de memory'})[name]||name,name));
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+function generate(level,topic){
+ const n=7+level*2;
+ const dirs=[[1,0],[0,1]];
+ if(level) dirs.push([1,1],[-1,1]);
+ if(level===2) dirs.push(...dirs.map(([x,y])=>[-x,-y]));
+ const pool=bank.filter(item=>item[2].length<=n && (topic==='Blandat'||item.includes(topic)));
+ const goal=Math.min([5,8,12][level],pool.length);
+ let best=[];
+ for(let attempt=0;attempt<30;attempt++){
+  const board=Array(n*n).fill(''),items=[];
+  const candidates=shuffle(pool.slice());
+  const ordered=candidates.slice(0,goal).sort((a,b)=>b[2].length-a[2].length).concat(candidates.slice(goal));
+  for(const [fr,sv,word] of ordered){
+   if(items.some(i=>i.sv===sv||i.word===word)) continue;
+   const places=[];
+   for(const [dx,dy] of dirs){
+    for(let i=0;i<n*n;i++){
+     const x=i%n+dx*(word.length-1),y=Math.floor(i/n)+dy*(word.length-1);
+     if(x<0||x>=n||y<0||y>=n) continue;
+     const path=Array.from(word,(_,j)=>i+j*(dx+n*dy));
+     if(path.some(p=>!board[p])&&path.every((p,j)=>!board[p]||board[p]===word[j])) places.push(path);
+    }
+   }
+   if(!places.length) continue;
+   const path=places[Math.floor(Math.random()*places.length)];
+   path.forEach((p,j)=>board[p]=word[j]);
+   items.push({fr,sv,word,path});
+   if(items.length===goal) break;
+  }
+  if(items.length>best.length){
+   best=items;
+   if(best.length===goal||attempt===29) return finish(board,best,n);
+  }
+  if(attempt===29){
+   const b=Array(n*n).fill('');
+   best.forEach(i=>i.path.forEach((p,j)=>b[p]=i.word[j]));
+   return finish(b,best,n);
+  }
+ }
+}
+function finish(board,items,n){
+ const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZAAEEIOULRSTN';
+ return {n,items:shuffle(items),board:board.map(c=>c||letters[Math.floor(Math.random()*letters.length)])};
+}
+let round,level,topic,found,started,elapsed,hints,active,anchor,preview,lines;
+const canSpeak='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let sound=canSpeak;
+function soundLabel(){
+ $('sound').hidden=!canSpeak;
+ $('sound').textContent='Uttal '+(sound?'på':'av');
+ $('sound').setAttribute('aria-pressed',String(sound));
+}
+soundLabel();
+$('sound').onclick=()=>{sound=!sound;soundLabel();if(!sound)speechSynthesis.cancel()};
+function say(item){
+ if(!sound)return;
+ try{
+  speechSynthesis.cancel();
+  const msg=new SpeechSynthesisUtterance(item.fr);
+  msg.lang='fr-FR';msg.rate=.86;
+  speechSynthesis.speak(msg);
+ }catch{}
+}
+const instructions='Dra över ordet eller tryck på första och sista bokstaven.';
+function start(){
+ level=$('difficulty').selectedIndex;topic=$('topic').value;
+ round=generate(level,topic);
+ const {n,board,items}=round;
+ active=anchor=preview=started=null;found=elapsed=hints=0;
+ $('level').textContent=levels[level];$('hint').disabled=false;
+ statusLine.textContent=instructions;
+ game.style.setProperty('--n',n);
+ game.innerHTML='<svg id="lines" viewBox="0 0 '+n+' '+n+'"></svg>';
+ lines=$('lines');
+ board.forEach((c,i)=>{
+  const el=document.createElement('span');el.className='cell';el.textContent=c;
+  game.append(el);
+ });
+ $('list').replaceChildren();
+ items.forEach((item,i)=>{
+  const b=document.createElement('button');item.button=b;item.color=colors[i];
+  b.className='word';b.style.setProperty('--c',item.color);
+  b.textContent=level?item.sv:item.word;
+  b.onclick=()=>item.done?say(item):hint(item);
+  $('list').append(b);
+ });
+ count();tick();dialog.close();window.scrollTo(0,0);
+}
+function count(){$('count').textContent='Hittade ord · '+found+'/'+round.items.length}
+function time(ms){return [Math.floor(ms/60000),Math.floor(ms/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function tick(){$('clock').textContent=time(elapsed+(started===null?0:performance.now()-started))}
+setInterval(tick,250);
+function begin(){if(started===null&&found<round.items.length)started=performance.now()}
+function line(a,b,color){
+ const n=round.n,l=document.createElementNS('http://www.w3.org/2000/svg','line');
+ for(const [key,val] of Object.entries({x1:a%n+.5,y1:Math.floor(a/n)+.5,x2:b%n+.5,y2:Math.floor(b/n)+.5,stroke:color,'stroke-width':.85,'stroke-linecap':'round'})) l.setAttribute(key,val);
+ lines.append(l);return l;
+}
+function clearSelection(){
+ preview?.remove();preview=active=anchor=null;
+}
+function hint(item){
+ begin();clearSelection();hints++;
+ game.querySelector('.tip')?.classList.remove('tip');
+ game.children[item.path[0]+1].classList.add('tip');
+ statusLine.textContent=(level?item.sv:item.word)+' börjar vid den gula bokstaven ('+item.word.length+' bokstäver).';
+}
+$('hint').onclick=()=>{const item=round.items.find(i=>!i.done);if(item)hint(item)};
+function cell(e){
+ const r=game.getBoundingClientRect(),n=round.n;
+ const index=x=>Math.max(0,Math.min(n-1,Math.floor(x*n/r.width)));
+ return index(e.clientX-r.left)+n*index(e.clientY-r.top);
+}
+function pathBetween(a,b){
+ const n=round.n,dx=b%n-a%n,dy=Math.floor(b/n)-Math.floor(a/n);
+ if(dx&&dy&&Math.abs(dx)!==Math.abs(dy))return [];
+ return Array.from({length:Math.max(Math.abs(dx),Math.abs(dy))+1},(_,i)=>a+i*(Math.sign(dx)+n*Math.sign(dy)));
+}
+function draw(b){
+ preview?.remove();
+ preview=line(active.a,b,pathBetween(active.a,b).length?'#d8ccff':'#ffe1df');
+}
+game.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+game.onpointerdown=e=>{
+ if(active||e.button!==0||found===round.items.length)return;
+ e.preventDefault();begin();
+ game.setPointerCapture(e.pointerId);
+ const at=cell(e);
+ active={id:e.pointerId,a:anchor??at};
+ draw(at);
+};
+game.onpointermove=e=>{if(active?.id===e.pointerId)draw(cell(e))};
+game.onpointercancel=()=>clearSelection();
+game.onpointerup=e=>{
+ if(active?.id!==e.pointerId)return;
+ const a=active.a,b=cell(e);
+ if(a===b&&anchor===null){draw(a);anchor=a;active=null;statusLine.textContent='Tryck på ordets sista bokstav.';return}
+ clearSelection();
+ if(a===b){statusLine.textContent=instructions;return}
+ const path=pathBetween(a,b);
+ const word=path.map(i=>round.board[i]).join('');
+ const item=round.items.find(i=>!i.done&&(i.word===word||i.word===[...word].reverse().join('')));
+ if(!item){statusLine.textContent=path.length?'Försök igen!':'Välj en rak linje.';return}
+ item.done=true;found++;count();
+ line(a,b,item.color);
+ game.querySelector('.tip')?.classList.remove('tip');
+ const btn=item.button;btn.classList.add('done');
+ const text=document.createElement('span');text.textContent=item.fr;
+ const sv=document.createElement('small');sv.textContent=item.sv;text.append(sv);btn.replaceChildren(text);
+ statusLine.textContent='Bravo !  '+item.fr+' – '+item.sv;
+ say(item);
+ if(found===round.items.length){
+  elapsed=performance.now()-started;started=null;tick();$('hint').disabled=true;
+  const key='mots.v1.'+level+'.'+topic;
+  let record='';
+  try{
+   const old=Number(localStorage.getItem(key));
+   if(!old||elapsed<old){localStorage.setItem(key,String(elapsed));record=' Nytt rekord!'}
+   else record=' Rekord: '+time(old)+'.';
+  }catch{}
+  const completed=round;
+  setTimeout(()=>{if(round===completed&&!dialog.open)showSettings('Bravo ! 🎉','Du hittade alla '+found+' ord på '+time(elapsed)+'. Ledtrådar: '+hints+'.'+record);},550);
+ }
+};
+function info(){
+ $('info').textContent=['Hitta de franska orden vågrätt eller lodrätt.','Översätt till franska. Orden kan också ligga diagonalt.','Översätt till franska. Orden kan ligga åt alla håll, även baklänges.'][$('difficulty').selectedIndex]+' Leta utan artikel eller bindestreck. Tryck på ett ord för en ledtråd.';
+}
+function showSettings(title,result){
+ clearSelection();$('title').textContent=title;
+ $('result').hidden=!result;$('result').textContent=result||'';
+ $('difficulty').selectedIndex=level;$('topic').value=topic;info();
+ dialog.showModal();
+}
+$('difficulty').onchange=info;
+$('options').onclick=$('new').onclick=()=>showSettings('Nytt spel');
+$('cancel').onclick=()=>dialog.close();
+$('start').onclick=start;
+start();
+</script>
 </html>

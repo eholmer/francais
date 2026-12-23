@@ -135,7 +135,7 @@ h2{font-size:23px}
 #list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:3px 0 13px}
 .word{border-radius:4px;min-height:41px;justify-content:flex-start;font-size:14px;text-align:left;padding:5px 10px;overflow-wrap:anywhere;line-height:1.2}
 .word:before{content:'';flex:none;width:12px;height:12px;transform:skew(-9deg);background:var(--c);border:1.5px solid var(--ink)}
-.done{background:var(--c)}
+.done{background:var(--c);color:var(--lettering)}
 .done:before{content:'✓';border:none;line-height:12px}
 small{display:block;font-size:12px;font-weight:500;margin-top:2px}
 .primary{width:100%;background:var(--yellow);box-shadow:var(--shadow);min-height:48px;font-size:24px}
@@ -156,8 +156,8 @@ body.memory #sound{padding:0 12px}
 .tile>span{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;border-radius:5px;border:var(--rule);box-shadow:2px 2px var(--ink);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .28s ease}
 .back{background:linear-gradient(145deg,transparent 45%,#10246788),radial-gradient(#10194388 1px,transparent 1.2px) 0 0/5px 5px,var(--blue)}
 .back svg{height:73%;width:78%}
-.face{transform:rotateY(180deg);gap:7px;background:white;padding:3px}
-.kept .face{background:var(--pair)}
+.face{transform:rotateY(180deg);gap:7px;background:var(--yellow);padding:3px}
+.kept .face{background:var(--pair);color:var(--lettering)}
 @media(min-width:850px){main{width:844px;display:grid;grid-template-columns:460px 1fr;column-gap:28px}body:not(.memory) header{height:130px}body:not(.memory) h1{font-size:74px}body:not(.memory) #paris{right:-1px;height:105%}body:not(.memory) header:after{content:'';position:absolute;width:20%;height:70%;left:50%;z-index:-2;background:repeating-conic-gradient(from 258deg at 100% 50%,var(--ink) 0deg 1deg,transparent 1deg 4deg);clip-path:polygon(0 15%,100% 50%,0 85%)}.word{min-height:53px}}
 @media(max-height:750px) and (max-width:849px){header{height:71px}h1{font-size:35px}main{padding-top:7px}nav{margin:9px 0 10px}.tile{height:clamp(64px,10.6svh,84px)}}
 @media(max-width:370px){aside .row{flex-wrap:wrap}h2{font-size:19px}#sound,#listen{font-size:12px}#cards{gap:6px}#memo{padding:7px}#moves,#pairs{font-size:18px}nav a{font-size:18px}#paris{right:-10px}}
@@ -165,8 +165,9 @@ body.memory #sound{padding:0 12px}
 #game{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;aspect-ratio:1;display:grid;grid-template-columns:repeat(var(--n),1fr);container-type:inline-size}
 .cell{display:grid;place-items:center;position:relative;font-size:calc(54cqw / var(--n));font-weight:750;line-height:1;cursor:pointer}
 #lines{position:absolute;width:100%;height:100%;pointer-events:none}
-.tip{border-radius:50%;background:#ffdf72;outline:2px dashed #e2a72c;outline-offset:-3px}
-.face .flag{width:21px;height:14px;box-shadow:0 0 0 1px #0001}
+.selecting{color:var(--ink)!important}
+.tip{border-radius:50%;background:var(--yellow);color:var(--ink)!important;outline:2px dashed var(--ink);outline-offset:-3px}
+.face .flag{outline:1px solid currentColor;width:21px;height:14px;box-shadow:0 0 0 1px #0001}
 .face .se{background:linear-gradient(transparent 40%,#ffda45 40% 60%,transparent 60%),linear-gradient(90deg,#1765a6 30%,#ffda45 30% 44%,#1765a6 44%)}
 .face b{font-size:17px;line-height:1.13;width:100%;overflow-wrap:anywhere;hyphens:auto;letter-spacing:-.3px}
 .open .back{transform:rotateY(-180deg)}
@@ -358,7 +359,10 @@ const bank = [
 ];
 const $=id=>document.getElementById(id);
 const game=$('game'), dialog=$('settings'), statusLine=$('status');
-const colors=['#a2ecd8','#ffcca6','#c9bcff','#ffb9cf','#ffe694','#addbff','#c6ed95','#f3bef5','#ffc3bb','#90e5ed','#ded999','#abc0ff'];
+// Paired ink keeps the same contrast on cards, clues and crossing words.
+const colors=["#ffcf36","#2453bd","#cf271d","#00c69b","#ff861b","#7133bb","#13bff5","#ec548f","#a6d923","#005b74","#f74e34","#87305d"];
+const darkFills=new Set(['#2453bd','#cf271d','#7133bb','#005b74','#87305d']);
+const lettering=fill=>darkFills.has(fill)?'#fff':'var(--ink)';
 const levels=['Lätt','Medel','Svår'];
 const topics=['Blandat','Saker','Familj','Kalender','Tal','1C','2A'];
 for(const name of topics) $('topic').add(new Option(({Saker:'Saker och djur',Familj:'Personer och familj','1C':'1C · Tu as quel âge ?', '2A':'2A · Jeu de memory'})[name]||name,name));
@@ -509,6 +513,7 @@ function start(){
  items.forEach((item,i)=>{
   const b=document.createElement('button');item.button=b;item.color=colors[i];
   b.className='word';b.style.setProperty('--c',item.color);
+  b.style.setProperty('--lettering',lettering(item.color));
   b.textContent=level?item.sv:item.word;
   b.onclick=()=>item.done?say(item):hint(item);
   $('list').append(b);
@@ -523,10 +528,19 @@ function begin(){if(started===null&&found<round.items.length)started=performance
 function line(a,b,color){
  const n=round.n,l=document.createElementNS('http://www.w3.org/2000/svg','line');
  for(const [key,val] of Object.entries({x1:a%n+.5,y1:Math.floor(a/n)+.5,x2:b%n+.5,y2:Math.floor(b/n)+.5,stroke:color,'stroke-width':.85,'stroke-linecap':'round'})) l.setAttribute(key,val);
- lines.append(l);return l;
+ const group=document.createElementNS(l.namespaceURI,'g');
+ const outline=l.cloneNode();
+ outline.setAttribute('stroke','var(--ink)');
+ outline.setAttribute('stroke-width','.93');
+ group.append(outline,l);
+ lines.append(group);return group;
+}
+function removePreview(){
+ preview?.remove();
+ game.querySelectorAll('.selecting').forEach(el=>el.classList.remove('selecting'));
 }
 function clearSelection(){
- preview?.remove();preview=active=anchor=null;
+ removePreview();preview=active=anchor=null;
 }
 function hint(item){
  begin();clearSelection();hints++;
@@ -546,8 +560,15 @@ function pathBetween(a,b){
  return Array.from({length:Math.max(Math.abs(dx),Math.abs(dy))+1},(_,i)=>a+i*(Math.sign(dx)+n*Math.sign(dy)));
 }
 function draw(b){
- preview?.remove();
- preview=line(active.a,b,pathBetween(active.a,b).length?'#ffdc6b':'#ffe1df');
+ removePreview();
+ const path=pathBetween(active.a,b);
+ if(!path.length){
+  preview=line(active.a,b,'var(--red)');
+  preview.setAttribute('opacity','.28');
+  return;
+ }
+ preview=line(active.a,b,'var(--yellow)');
+ for(const i of path)game.children[i+1].classList.add('selecting');
 }
 game.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 game.onpointerdown=e=>{
@@ -572,6 +593,7 @@ game.onpointerup=e=>{
  if(!item){statusLine.textContent=path.length?'Försök igen!':'Välj en rak linje.';return}
  item.done=true;found++;count();
  line(a,b,item.color);
+ for(const i of path)game.children[i+1].style.color=lettering(item.color);
  game.querySelector('.tip')?.classList.remove('tip');
  const btn=item.button;btn.classList.add('done');
  const text=document.createElement('span');text.textContent=item.fr;
@@ -699,6 +721,7 @@ function flip(card){
  for(const c of [first,card]){
   c.kept=true;
   c.button.style.setProperty('--pair',colors[memo.found]);
+  c.button.style.setProperty('--lettering',lettering(colors[memo.found]));
   c.button.classList.add('kept');reveal(c,true);
  }
  memo.found++;updateScore();

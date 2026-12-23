@@ -175,7 +175,7 @@ body.memory #sound{padding:0 12px}
 .kept .face:after{content:'✓';position:absolute;right:7px;top:5px;font-size:13px}
 @media(prefers-reduced-motion:reduce){.tile>span{transition:none}}
 nav a{white-space:nowrap;font-size:clamp(15px,4.6vw,21px)}
-@media(max-width:460px){nav{gap:5px}nav svg{display:none}}
+@media(max-width:460px){nav{gap:5px}}
 body.cross main{display:block;width:min(100%,520px)}
 body.cross header{height:67px;width:100%}
 body.cross h1{font-size:clamp(33px,9vw,40px)}
@@ -218,7 +218,7 @@ body.cross nav{margin:8px 0}
 @media(max-width:620px){
  nav{gap:4px}
  nav a{font-size:clamp(13px,3.8vw,19px);letter-spacing:.01em}
- nav svg{display:none}
+ 
 }
 body.listening main{display:block;width:min(100%,520px)}
 body.listening header{height:83px}
@@ -280,8 +280,8 @@ body.listening aside{display:none}
 </g></svg>
 </header>
 <nav aria-label="Välj spel">
-<a href="#mots" id="wordsLink"><svg class="icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></svg>Mots cachés</a>
-<a href="#memory" id="memoryLink"><svg class="icon" viewBox="0 0 24 24"><rect x="10" y="6" width="11" height="15" rx="2"/><path d="M7 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8"/></svg>Memory</a>
+<a href="#mots" id="wordsLink">Mots cachés</a>
+<a href="#memory" id="memoryLink">Memory</a>
 <a href="#croises" id="crossLink" lang="fr">Mots croisés</a>
 <a href="#ecoute" id="listenLink" lang="fr">À l’écoute</a>
 </nav>

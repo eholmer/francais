@@ -359,15 +359,15 @@ body.listening aside{display:none}
 <script src="stories.js"></script>
 <script>
 const bank = [
-["bonjour","hej","BONJOUR"],
-["bonsoir","god kväll","BONSOIR"],
-["salut","hej","SALUT"],
-["bienvenue","välkommen","BIENVENUE"],
-["ciao","hej då","CIAO"],
+["bonjour","hej","BONJOUR","Uttryck"],
+["bonsoir","god kväll","BONSOIR","Uttryck"],
+["salut","hej","SALUT","Uttryck"],
+["bienvenue","välkommen","BIENVENUE","Uttryck"],
+["ciao","hej då","CIAO","Uttryck"],
 ["monsieur","herr","MONSIEUR","Familj"],
 ["madame","fru","MADAME","Familj"],
-["un garçon","en pojke","GARÇON","Familj","2A"],
-["une fille","en flicka","FILLE","Familj","2A"],
+["un garçon","en pojke","GARÇON","Familj"],
+["une fille","en flicka","FILLE","Familj"],
 ["une femme","en kvinna","FEMME","Familj"],
 ["un homme","en man","HOMME","Familj"],
 ["papa","pappa","PAPA","Familj"],
@@ -376,31 +376,31 @@ const bank = [
 ["mère","mor","MÈRE","Familj"],
 ["frère","bror","FRÈRE","Familj"],
 ["sœur","syster","SŒUR","Familj"],
-["elle","hon","ELLE"],
-["nous","vi","NOUS"],
-["vous","ni","VOUS"],
-["moi","jag","MOI"],
-["toi","du","TOI"],
-["oui","ja","OUI"],
-["non","nej","NON","2A"],
-["pardon","förlåt","PARDON"],
-["pourquoi ?","varför?","POURQUOI","2A"],
-["vrai","sant","VRAI"],
-["vraiment","verkligen","VRAIMENT"],
-["bon","god","BON"],
-["bonne","god","BONNE"],
-["malade","sjuk","MALADE"],
-["là-bas","där borta","LÀBAS"],
-["point","punkt","POINT"],
+["elle","hon","ELLE","Familj"],
+["nous","vi","NOUS","Familj"],
+["vous","ni","VOUS","Familj"],
+["moi","jag","MOI","Familj"],
+["toi","du","TOI","Familj"],
+["oui","ja","OUI","Uttryck"],
+["non","nej","NON","Uttryck"],
+["pardon","förlåt","PARDON","Uttryck"],
+["pourquoi ?","varför?","POURQUOI","Uttryck"],
+["vrai","sant","VRAI","Vardagsord"],
+["vraiment","verkligen","VRAIMENT","Vardagsord"],
+["bon","god","BON","Vardagsord"],
+["bonne","god","BONNE","Vardagsord"],
+["malade","sjuk","MALADE","Vardagsord"],
+["là-bas","där borta","LÀBAS","Vardagsord"],
+["point","punkt","POINT","Vardagsord"],
 ["un lit","en säng","LIT","Saker"],
 ["une lampe","en lampa","LAMPE","Saker"],
-["un tableau","en tavla","TABLEAU","Saker","2A"],
+["un tableau","en tavla","TABLEAU","Saker"],
 ["une fenêtre","ett fönster","FENÊTRE","Saker"],
-["un livre","en bok","LIVRE","Saker","2A"],
-["un vélo","en cykel","VÉLO","Saker","2A"],
-["une maison","ett hus","MAISON","Saker","2A"],
-["un chat","en katt","CHAT","Saker","2A"],
-["une voiture","en bil","VOITURE","Saker","2A"],
+["un livre","en bok","LIVRE","Saker"],
+["un vélo","en cykel","VÉLO","Saker"],
+["une maison","ett hus","MAISON","Saker"],
+["un chat","en katt","CHAT","Saker"],
+["une voiture","en bil","VOITURE","Saker"],
 ["un jour","en dag","JOUR","Kalender"],
 ["une journée","en dag","JOURNÉE","Kalender"],
 ["la semaine","veckan","SEMAINE","Kalender"],
@@ -453,23 +453,23 @@ const bank = [
 ["vingt-huit","28","VINGTHUIT","Tal"],
 ["vingt-neuf","29","VINGTNEUF","Tal"],
 ["trente","30","TRENTE","Tal"],
-["mais","men","MAIS","1C"],
-["le perroquet","papegojan","PERROQUET","1C"],
-["seulement","bara","SEULEMENT","1C"],
-["alors","så","ALORS","1C","2A"],
-["youpi !","jippi!","YOUPI","1C"],
-["avec","med","AVEC","2A"],
-["une chaise","en stol","CHAISE","2A"],
-["maintenant","nu","MAINTENANT","2A"],
-["un train","ett tåg","TRAIN","2A"],
-["voyons","nu får vi se","VOYONS","2A"],
-["encore","igen","ENCORE","2A"],
-["super !","toppen!","SUPER","2A"],
-["toujours","alltid","TOUJOURS","2A"],
-["formidable","fantastisk","FORMIDABLE","2A"],
-["dans","i","DANS","2A"],
-["regarde !","titta!","REGARDE","2A"],
-["nul","värdelös","NUL","2A"]
+["mais","men","MAIS","Vardagsord"],
+["le perroquet","papegojan","PERROQUET","Saker"],
+["seulement","bara","SEULEMENT","Vardagsord"],
+["alors","så","ALORS","Vardagsord"],
+["youpi !","jippi!","YOUPI","Uttryck"],
+["avec","med","AVEC","Vardagsord"],
+["une chaise","en stol","CHAISE","Saker"],
+["maintenant","nu","MAINTENANT","Vardagsord"],
+["un train","ett tåg","TRAIN","Saker"],
+["voyons","nu får vi se","VOYONS","Uttryck"],
+["encore","igen","ENCORE","Vardagsord"],
+["super !","toppen!","SUPER","Uttryck"],
+["toujours","alltid","TOUJOURS","Vardagsord"],
+["formidable","fantastisk","FORMIDABLE","Uttryck"],
+["dans","i","DANS","Vardagsord"],
+["regarde !","titta!","REGARDE","Uttryck"],
+["nul","värdelös","NUL","Vardagsord"]
 ];
 const $=id=>document.getElementById(id);
 const game=$('game'), dialog=$('settings'), statusLine=$('status');
@@ -478,8 +478,8 @@ const colors=["#ffcf36","#2453bd","#cf271d","#00c69b","#ff861b","#7133bb","#13bf
 const darkFills=new Set(['#2453bd','#cf271d','#7133bb','#005b74','#87305d']);
 const lettering=fill=>darkFills.has(fill)?'#fff':'var(--ink)';
 const levels=['Lätt','Medel','Svår'];
-const topics=['Blandat','Saker','Familj','Kalender','Tal','1C','2A'];
-for(const name of topics) $('topic').add(new Option(({Saker:'Saker och djur',Familj:'Personer och familj','1C':'1C · Tu as quel âge ?', '2A':'2A · Jeu de memory'})[name]||name,name));
+const topics=['Blandat','Saker','Familj','Kalender','Tal','Uttryck','Vardagsord'];
+for(const name of topics) $('topic').add(new Option(({Saker:'Saker och djur',Familj:'Personer och familj',Uttryck:'Hälsningar och uttryck'})[name]||name,name));
 function shuffle(a){
  for(let i=a.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
@@ -761,7 +761,7 @@ function info(){
   return;
  }
  if(memory){
-  $('info').textContent='Para ihop ett svenskt ord med samma ord på franska. Rätt par ligger kvar. Tryck på ett par för att höra uttalet.'+($('topic').value==='1C'?' I 1C finns bara tillräckligt med ord för 4 par.':'');
+  $('info').textContent='Para ihop ett svenskt ord med samma ord på franska. Rätt par ligger kvar. Tryck på ett par för att höra uttalet.';
   return;
  }
  $('info').textContent=['Hitta de franska orden vågrätt eller lodrätt.','Översätt till franska. Orden kan också ligga diagonalt.','Översätt till franska. Orden kan ligga åt alla håll, även baklänges.'][$('difficulty').selectedIndex]+' Leta utan artikel eller bindestreck. Tryck på ett ord för en ledtråd.';
@@ -1043,13 +1043,10 @@ function gameView(){
 }
 function modeOptions(){
  const select=$('difficulty');
- const small=memory&&$('topic').value==='1C';
  [4,6,8].forEach((size,i)=>{
   const n=7+i*2;
   select.options[i].textContent=levels[i]+' · '+(listening?(i+2)+' frågor':cross?[6,10,14][i]+' ord':memory?size+' par':n+' × '+n);
-  select.options[i].disabled=small&&i>0;
  });
- if(small)select.selectedIndex=0;
  info();
 }
 $('memoOptions').onclick=()=>showSettings('Nytt spel');
